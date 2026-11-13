@@ -205,7 +205,7 @@ class TileArt(context: Context, private val iconPacks: IconPacks, private val di
             val updated = runCatching { pm.getPackageInfo(name, 0).lastUpdateTime }.getOrNull() ?: return null
             "$name:$updated"
         }
-        return "v$DISK_VERSION|${app.packageName}|${app.component.className}|${app.updated}|$custom|$pack|${WIDTH}x$HEIGHT"
+        return "v$DISK_VERSION|${if (dev.glasslauncher.system.RuntimeSafety.isolated) "installed-m3|" else ""}${app.packageName}|${app.component.className}|${app.updated}|$custom|$pack|${WIDTH}x$HEIGHT"
     }
 
     /** Tidies the disk cache (call once, off the main thread). */
@@ -258,6 +258,7 @@ class TileArt(context: Context, private val iconPacks: IconPacks, private val di
 
     private fun renderArt(spec: TileSpec): Bitmap {
         val app = spec.app
+        if (dev.glasslauncher.system.RuntimeSafety.isolated) return renderInstalled(app)
         val bitmap = Bitmap.createBitmap(WIDTH, HEIGHT, Bitmap.Config.ARGB_8888)
         val canvas = Canvas(bitmap)
 
@@ -286,6 +287,44 @@ class TileArt(context: Context, private val iconPacks: IconPacks, private val di
             drawAdaptive(canvas, icon)
         } else {
             drawGenerated(canvas, icon)
+        }
+        return bitmap
+    }
+
+    /** Installed artwork only in the isolated build. The same bounded cache/preload owns every tile. */
+    internal fun installedArtwork(app: AppEntry): Pair<Drawable?, String> {
+        val banner = hiResBanner(app)
+            ?: runCatching { pm.getActivityBanner(app.component) }.getOrNull()
+            ?: runCatching { pm.getApplicationBanner(app.packageName) }.getOrNull()
+        if (banner != null) return banner to "banner"
+        // PackageManager substitutes Android's generic icon when none is declared. That is not app artwork.
+        val hasIcon = runCatching { pm.getActivityInfo(app.component, 0).let {
+            it.iconResource != 0 || it.applicationInfo.icon != 0
+        } }.getOrDefault(false)
+        val icon = if (hasIcon) hiResIcon(app) ?: runCatching { pm.getActivityIcon(app.component) }.getOrNull()
+            ?: runCatching { pm.getApplicationIcon(app.packageName) }.getOrNull() else null
+        return if (icon == null) null to "fallback" else icon to "icon"
+    }
+
+    private fun renderInstalled(app: AppEntry): Bitmap {
+        val bitmap = Bitmap.createBitmap(WIDTH, HEIGHT, Bitmap.Config.ARGB_8888)
+        val canvas = Canvas(bitmap)
+        canvas.drawColor(Color.rgb(34, 47, 62))
+        val (drawable, kind) = installedArtwork(app)
+        if (drawable != null) {
+            // Fit, never crop/stretch the installed logo. Square icons have a generous safe area.
+            val iw = drawable.intrinsicWidth.takeIf { it > 0 } ?: HEIGHT
+            val ih = drawable.intrinsicHeight.takeIf { it > 0 } ?: HEIGHT
+            val scale = if (kind == "banner") min(WIDTH.toFloat() / iw, HEIGHT.toFloat() / ih)
+                else min(WIDTH * 0.68f / iw, HEIGHT * 0.72f / ih)
+            val w = (iw * scale).toInt(); val h = (ih * scale).toInt()
+            drawable.setBounds((WIDTH - w) / 2, (HEIGHT - h) / 2, (WIDTH + w) / 2, (HEIGHT + h) / 2)
+            drawable.draw(canvas)
+        } else {
+            val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.rgb(178, 202, 223); style = Paint.Style.STROKE; strokeWidth = 4f }
+            val cx = WIDTH / 2f; val cy = HEIGHT / 2f
+            canvas.drawRoundRect(cx - 35, cy - 28, cx + 35, cy + 20, 8f, 8f, paint)
+            canvas.drawLine(cx - 15, cy + 31, cx + 15, cy + 31, paint)
         }
         return bitmap
     }

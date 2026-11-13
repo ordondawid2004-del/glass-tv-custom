@@ -1,0 +1,28 @@
+{
+  "repository": "https://github.com/Seagey/couch-tv",
+  "commit": "fcb0015feda2cad54a675ef82cca0d5ae262e253",
+  "path": "tv-home/web/backgrounds",
+  "terms": "CREDITS.md: AI text-only scenes, not real places; use them however you like. MIT license retained.",
+  "dimensions": "1920x1080",
+  "modified": false,
+  "files": [
+    {
+      "file": "dawn.jpg",
+      "bytes": 179087,
+      "sha256": "2ae089d4d1af213c1ce3434c06fd3e75947f9656eb43138347b5549216ca5dc3",
+      "upstream_blob": "d58e5d2eecf497deadbf94b92eddbf05a92b418b"
+    },
+    {
+      "file": "golden.jpg",
+      "bytes": 195798,
+      "sha256": "c134080d8fb9ab0a3b20a3a6aefcd73f6e6fb7a94108c409bf079a2991c50035",
+      "upstream_blob": "358df72dcfb9c0c1a29574174ddef207aa6b28e3"
+    },
+    {
+      "file": "night.jpg",
+      "bytes": 205247,
+      "sha256": "0a896b2ba859f7310b0f7cf6d1304d444f27223b7255f09d7949313e11e866a5",
+      "upstream_blob": "d408929c7327754bf75dc69fea433b333dcf57b5"
+    }
+  ]
+}

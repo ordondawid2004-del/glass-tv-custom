@@ -19,6 +19,8 @@ data class LauncherConfig(
     val screensaver: ScreensaverConfig = ScreensaverConfig(),
     val idleFadeMinutes: Int = 2,
     val clock24h: Boolean = false,
+    /** Offline development scene; unknown/old values resolve to automatic. */
+    val homeScene: String = "auto",
     val weather: WeatherConfig? = null,
     val showNowPlaying: Boolean = true,
     val homeGuard: Boolean = false,

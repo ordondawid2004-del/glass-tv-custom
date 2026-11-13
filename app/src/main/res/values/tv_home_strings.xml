@@ -78,4 +78,20 @@
     <string name="tvh_folder">Folder</string>
     <string name="tvh_menu">Menu</string>
     <string name="tvh_options">Options</string>
+    <string name="tvh_new">New</string>
+    <string name="tvh_all_apps">All apps</string>
+    <string name="tvh_back">Back</string>
+    <string name="tvh_sort_help">Reorder · Arrows move · OK finishes</string>
+    <string name="tvh_about">About TV Home</string>
+    <string name="tvh_info_m3">M3 · Development build for separate installation.</string>
+    <string name="tvh_scene_credit">Scenes: Seagey / couch-tv · freely usable generated landscapes. MIT license included with the app.</string>
+    <string name="tvh_scene">Scene: %1$s</string>
+    <string name="tvh_clock_format">Clock: %1$s hours</string>
+    <string name="tvh_manage_help">Manage apps: hold OK on an app to reorder, move to a folder or hide it.</string>
+    <string name="tvh_scenes">Your view</string>
+    <string name="tvh_scene_schedule">Automatic: morning from 06:00, evening from 16:00, night from 21:00. Always available offline.</string>
+    <string name="tvh_morning">Morning</string>
+    <string name="tvh_evening">Evening</string>
+    <string name="tvh_night">Night</string>
+    <string name="tvh_automatic">Automatic</string>
 </resources>

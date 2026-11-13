@@ -210,6 +210,7 @@ private object NoAutoScroll : BringIntoViewSpec {
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun HomeScreen(model: HomeModel, homePresses: Flow<HomeRequest>) {
+    if (RuntimeSafety.isolated) { PremiumHome(model, homePresses); return }
     val context = LocalContext.current
     val graph = context.app
     val view = LocalView.current
@@ -1377,10 +1378,6 @@ fun HomeScreen(model: HomeModel, homePresses: Flow<HomeRequest>) {
                 }
             }
 
-            if (RuntimeSafety.isolated && !expanded && takeover == null && overlays.isEmpty() && moving == null) {
-                DevelopmentWelcome(layout, Modifier.align(Alignment.TopStart).graphicsLayer { alpha = idle.chromeAlpha * reveal.value })
-            }
-
             val noticeTick = dev.glasslauncher.system.NoticeStore.state.value
             StatusPill(
                 cfg = cfg,
@@ -1971,7 +1968,7 @@ fun AppCell(
 }
 
 @Composable
-private fun FolderCell(
+internal fun FolderCell(
     item: GridItem.FolderItem,
     model: HomeModel,
     moving: Boolean,
@@ -2074,9 +2071,10 @@ fun TileWithLabel(
     Box {
         FocusTile(
             // The blue dot isn't colour-only: "New" is spoken too.
-            label = listOfNotNull(label, if (isNew) "New" else null, install?.let { installSpoken(it) }).joinToString(", "),
+            label = listOfNotNull(label, if (isNew) stringResource(R.string.tvh_new) else null, install?.let { installSpoken(it) }).joinToString(", "),
             onClick = onClick,
             onLongClick = onMenu,
+            focusedScale = if (RuntimeSafety.isolated) 1.08f else dev.glasslauncher.ui.FOCUSED_SCALE,
             wiggle = moving,
             shadow = !glassBackground,
             edgeLight = true,

@@ -1,66 +1,96 @@
 package dev.glasslauncher.settings
 
-import androidx.compose.runtime.Composable
+import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.focusRequester
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
 import androidx.tv.material3.Text
 import dev.glasslauncher.BuildConfig
 import dev.glasslauncher.R
 import dev.glasslauncher.data.Auto
 import dev.glasslauncher.data.LauncherConfig
 import dev.glasslauncher.data.ThemeMode
-import dev.glasslauncher.data.BackgroundMode
-import dev.glasslauncher.data.Wallpaper
-import dev.glasslauncher.data.WallpaperKind
-import dev.glasslauncher.home.HomeModel
-import dev.glasslauncher.home.MenuList
-import dev.glasslauncher.home.PanelTitle
-import dev.glasslauncher.ui.MenuRow
-import dev.glasslauncher.ui.LocalPalette
-import dev.glasslauncher.ui.Type
+import dev.glasslauncher.home.*
+import dev.glasslauncher.ui.*
 
-/** M1 exposes only settings stored in this app's sandbox. System features return in later milestones. */
+/** Only private preferences. No device settings, privileged services or installation actions. */
 @Composable
 internal fun DevelopmentSettings(model: HomeModel, cfg: LauncherConfig, active: Boolean) {
     val ui = androidx.compose.ui.platform.LocalResources.current
     val palette = LocalPalette.current
-    MenuList(active) { first ->
-        PanelTitle(ui.getString(R.string.tvh_dev_settings))
-        MenuRow(ui.getString(R.string.tvh_appearance, ui.getString(if (cfg.theme == ThemeMode.Light) R.string.tvh_light else R.string.tvh_dark)), {
-            model.edit { it.copy(theme = if (it.theme == ThemeMode.Light) ThemeMode.Dark else ThemeMode.Light) }
-        }, Modifier.focusRequester(first).testTag("development-theme"))
-        MenuRow(ui.getString(R.string.tvh_animations, ui.getString(if (cfg.reduceMotion == Auto.On) R.string.tvh_reduced else R.string.tvh_normal)), {
-            model.edit { it.copy(reduceMotion = if (it.reduceMotion == Auto.On) Auto.Off else Auto.On) }
-        }, Modifier.testTag("development-motion"))
-        MenuRow(ui.getString(R.string.tvh_transparency, ui.getString(if (cfg.reduceTransparency) R.string.tvh_solid else R.string.tvh_glass)), {
-            model.edit { it.copy(reduceTransparency = !it.reduceTransparency) }
-        }, Modifier.testTag("development-glass"))
-        MenuRow(ui.getString(R.string.tvh_text_size, ui.getString(if (cfg.textScale > 1f) R.string.tvh_large else R.string.tvh_standard)), {
-            model.edit { it.copy(textScale = if (it.textScale > 1f) 1f else 1.15f) }
-        }, Modifier.testTag("development-text-size"))
-        val light = cfg.theme == ThemeMode.Light
-        val current = if (light) cfg.wallpaperLight else cfg.wallpaperDark
-        val label = when (current.value) {
-            "graphite" -> R.string.tvh_graphite
-            "mist" -> R.string.tvh_mist
-            "dawn" -> R.string.tvh_dawn
-            else -> R.string.tvh_aurora
-        }
-        MenuRow(ui.getString(R.string.tvh_backdrop, ui.getString(label)), {
-            model.edit {
-                val onLight = it.theme == ThemeMode.Light
-                val previous = if (onLight) it.wallpaperLight else it.wallpaperDark
-                val next = Wallpaper(WallpaperKind.Preset, if (onLight) { if (previous.value == "dawn") "mist" else "dawn" }
-                    else { if (previous.value == "aurora") "graphite" else "aurora" })
-                if (onLight) it.copy(background = BackgroundMode.Wallpaper, wallpaperLight = next)
-                else it.copy(background = BackgroundMode.Wallpaper, wallpaperDark = next)
+    var info by remember { mutableStateOf(false) }
+    BackHandler(active && info) { info = false }
+    val previewHeight = (androidx.compose.ui.platform.LocalConfiguration.current.screenHeightDp * 0.31f).dp.coerceAtMost(170.dp)
+    Row(Modifier.fillMaxSize().padding(30.dp), horizontalArrangement = Arrangement.spacedBy(32.dp)) {
+        Box(Modifier.weight(1f)) {
+            key(info) { MenuList(active) { first ->
+                PanelTitle(ui.getString(if (info) R.string.tvh_about else R.string.tvh_settings))
+                if (info) {
+                    MenuRow(ui.getString(R.string.tvh_back), { info = false }, Modifier.focusRequester(first))
+                    Text("TV Home", style = Type.heading, color = palette.primary)
+                    Text(ui.getString(R.string.tvh_version, BuildConfig.VERSION_NAME), style = Type.body, color = palette.primary)
+                    Text(ui.getString(R.string.tvh_info_m3), style = Type.body, color = palette.primary)
+                    Text(ui.getString(R.string.tvh_isolation), style = Type.secondary, color = palette.secondary)
+                    Text(ui.getString(R.string.tvh_scene_credit), style = Type.secondary, color = palette.secondary)
+                } else {
+                    MenuRow(ui.getString(R.string.tvh_appearance, ui.getString(if (cfg.theme == ThemeMode.Light) R.string.tvh_light else R.string.tvh_dark)), {
+                        model.edit { it.copy(theme = if (it.theme == ThemeMode.Light) ThemeMode.Dark else ThemeMode.Light) }
+                    }, Modifier.focusRequester(first).testTag("development-theme"))
+                    MenuRow(ui.getString(R.string.tvh_scene, sceneLabel(cfg.homeScene)), {
+                        model.edit { current ->
+                            val choices = listOf("auto", "morning", "evening", "night")
+                            current.copy(homeScene = choices[(choices.indexOf(current.homeScene) + 1).mod(choices.size)])
+                        }
+                    }, Modifier.testTag("development-scene"))
+                    MenuRow(ui.getString(R.string.tvh_clock_format, if (cfg.clock24h) "24" else "12"), {
+                        model.edit { it.copy(clock24h = !it.clock24h) }
+                    }, Modifier.testTag("development-clock"))
+                    MenuRow(ui.getString(R.string.tvh_animations, ui.getString(if (cfg.reduceMotion == Auto.On) R.string.tvh_reduced else R.string.tvh_normal)), {
+                        model.edit { it.copy(reduceMotion = if (it.reduceMotion == Auto.On) Auto.Off else Auto.On) }
+                    }, Modifier.testTag("development-motion"))
+                    MenuRow(ui.getString(R.string.tvh_transparency, ui.getString(if (cfg.reduceTransparency) R.string.tvh_solid else R.string.tvh_glass)), {
+                        model.edit { it.copy(reduceTransparency = !it.reduceTransparency) }
+                    }, Modifier.testTag("development-glass"))
+                    MenuRow(ui.getString(R.string.tvh_text_size, ui.getString(if (cfg.textScale > 1f) R.string.tvh_large else R.string.tvh_standard)), {
+                        model.edit { it.copy(textScale = if (it.textScale > 1f) 1f else 1.15f) }
+                    }, Modifier.testTag("development-text-size"))
+                    if (cfg.hidden.isNotEmpty()) MenuRow(ui.getString(R.string.tvh_restore_apps), { model.edit { it.copy(hidden = emptySet()) } })
+                    MenuRow(ui.getString(R.string.tvh_about), { info = true }, Modifier.testTag("development-info"))
+                    Text(ui.getString(R.string.tvh_manage_help), style = Type.secondary, color = palette.secondary)
+                }
             }
-        }, Modifier.testTag("development-wallpaper"))
-        if (cfg.hidden.isNotEmpty()) MenuRow(ui.getString(R.string.tvh_restore_apps), { model.edit { it.copy(hidden = emptySet()) } })
-        Text(ui.getString(R.string.tvh_version, BuildConfig.VERSION_NAME), style = Type.secondary, color = palette.secondary)
-        Text(ui.getString(R.string.tvh_isolation), style = Type.secondary, color = palette.secondary)
-        Text(ui.getString(R.string.tvh_back_hint), style = Type.caption, color = palette.secondary)
+        } }
+        Column(Modifier.weight(1f).padding(top = 30.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+            Text(stringResource(R.string.tvh_scenes), style = Type.heading, color = palette.primary)
+            Text(stringResource(R.string.tvh_scene_schedule), style = Type.secondary, color = palette.secondary)
+            val time = rememberHomeTime(cfg.clock24h)
+            SceneThumbnail(HomeScene.at(cfg.homeScene, time.hour), Modifier.fillMaxWidth().height(previewHeight).clip(RoundedCornerShape(20.dp)).testTag("scene-preview"), large = true)
+            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                HomeScene.entries.forEach { scene ->
+                    val title = sceneLabel(scene.id)
+                    FocusTile(title, { model.edit { it.copy(homeScene = scene.id) } },
+                        Modifier.weight(1f).testTag("choose-scene:${scene.id}"), focusedScale = 1.04f, shadow = false) { focused ->
+                        Column(Modifier.background(if (focused) palette.focusFill else palette.rowFill)) {
+                            SceneThumbnail(scene, Modifier.fillMaxWidth().aspectRatio(16f / 9f))
+                            Text(title, style = Type.caption, color = if (focused) palette.onFocusFill else palette.primary,
+                                modifier = Modifier.padding(8.dp), maxLines = 1)
+                        }
+                    }
+                }
+            }
+        }
     }
 }
+
+@Composable
+internal fun sceneLabel(id: String): String = stringResource(when (id) {
+    "morning" -> R.string.tvh_morning; "evening" -> R.string.tvh_evening; "night" -> R.string.tvh_night
+    else -> R.string.tvh_automatic
+})

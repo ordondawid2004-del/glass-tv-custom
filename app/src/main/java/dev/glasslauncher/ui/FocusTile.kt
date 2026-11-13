@@ -77,6 +77,8 @@ fun FocusTile(
     val longFired = remember { booleanArrayOf(false) }
     val prefs = LocalUiPrefs.current
     val view = LocalView.current
+    val isolated = dev.glasslauncher.system.RuntimeSafety.isolated
+    val focusColor = if (LocalPalette.current.light) Color(0xFF125A91) else Color.White
     val optionsLabel = androidx.compose.ui.res.stringResource(dev.glasslauncher.R.string.tvh_options)
 
     val scale by animateFloatAsState(
@@ -183,6 +185,12 @@ fun FocusTile(
             }
             .drawWithContent {
                 drawContent()
+                if (isolated && focused && edgeLight) {
+                    val stroke = 2.dp.toPx()
+                    val corner = (shape.createOutline(size, layoutDirection, this) as? Outline.Rounded)?.roundRect?.topLeftCornerRadius
+                    if (corner != null) drawRoundRect(focusColor, Offset(stroke / 2, stroke / 2),
+                        Size(size.width - stroke, size.height - stroke), corner, style = Stroke(stroke))
+                }
                 // Reduce motion replaces the move-mode wiggle with a plain outline.
                 if (focused && wiggle && prefs.reduceMotion) drawRect(Color.White, style = Stroke(3.dp.toPx()))
             }

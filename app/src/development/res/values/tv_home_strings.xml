@@ -6,7 +6,7 @@
     <string name="tvh_remove_folder">Ordner entfernen</string>
     <string name="tvh_rename_folder">Ordner umbenennen</string>
     <string name="tvh_remove_question">„%1$s“ entfernen?</string>
-    <string name="tvh_remove_message">Die Apps erscheinen wieder auf der Startseite. Es wird nichts deinstalliert.</string>
+    <string name="tvh_remove_message">Die Apps erscheinen wieder unter „Alle Apps“. Es wird nichts deinstalliert.</string>
     <string name="tvh_move_folder">In Ordner verschieben</string>
     <string name="tvh_new_folder">Neuer Ordner</string>
     <string name="tvh_name_folder">Ordner benennen</string>
@@ -14,7 +14,7 @@
     <string name="tvh_rearrange_folder">Ordner sortieren</string>
     <string name="tvh_move_to">Verschieben nach …</string>
     <string name="tvh_hide">Ausblenden</string>
-    <string name="tvh_home">Startseite</string>
+    <string name="tvh_home">Alle Apps</string>
     <string name="tvh_dock">Favoritenleiste</string>
     <string name="tvh_empty">Leer</string>
     <string name="tvh_edit">Bearbeiten</string>
@@ -78,4 +78,20 @@
     <string name="tvh_folder">Ordner</string>
     <string name="tvh_menu">Menü</string>
     <string name="tvh_options">Optionen</string>
+    <string name="tvh_new">Neu</string>
+    <string name="tvh_all_apps">Alle Apps</string>
+    <string name="tvh_back">Zurück</string>
+    <string name="tvh_sort_help">Sortieren · Pfeile verschieben · OK beendet</string>
+    <string name="tvh_about">Info über TV Home</string>
+    <string name="tvh_info_m3">M3 · Development-Version für die getrennte Installation.</string>
+    <string name="tvh_scene_credit">Szenen: Seagey / couch-tv · frei verwendbare generierte Landschaften. MIT-Lizenz liegt der App bei.</string>
+    <string name="tvh_scene">Szene: %1$s</string>
+    <string name="tvh_clock_format">Uhr: %1$s Stunden</string>
+    <string name="tvh_manage_help">Apps verwalten: OK auf einer App halten, um sie zu sortieren, in einen Ordner zu verschieben oder auszublenden.</string>
+    <string name="tvh_scenes">Dein Ausblick</string>
+    <string name="tvh_scene_schedule">Automatisch: Morgen ab 06:00, Abend ab 16:00, Nacht ab 21:00. Immer offline verfügbar.</string>
+    <string name="tvh_morning">Morgen</string>
+    <string name="tvh_evening">Abend</string>
+    <string name="tvh_night">Nacht</string>
+    <string name="tvh_automatic">Automatisch</string>
 </resources>

@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -186,6 +187,7 @@ fun SidePanel(active: Boolean, width: Dp = 420.dp, compact: Boolean = false, pan
     Box(
         Modifier
             .fillMaxSize()
+            .then(if (dev.glasslauncher.system.RuntimeSafety.isolated) Modifier.imePadding() else Modifier)
             .graphicsLayer { alpha = enter.value; compositingStrategy = androidx.compose.ui.graphics.CompositingStrategy.ModulateAlpha },
     ) {
         GlassBox(
