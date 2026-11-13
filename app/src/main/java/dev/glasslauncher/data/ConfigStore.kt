@@ -71,7 +71,10 @@ class ConfigStore(
 
     private fun decode(text: String?): LauncherConfig =
         text?.let { runCatching { json.decodeFromString(LauncherConfig.serializer(), it) }.getOrNull() }
-            ?: LauncherConfig()
+            ?: if (RuntimeSafety.isolated) LauncherConfig(
+                background = BackgroundMode.Wallpaper, clock24h = true,
+                featured = FeaturedConfig(source = FeaturedSourceId.Off),
+            ) else LauncherConfig()
 
     companion object {
         /** coerceInputValues: a stored enum value this build doesn't know (a renamed or removed option) falls back to the field's default instead of failing the whole decode, which would reset every setting. */

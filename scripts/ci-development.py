@@ -32,7 +32,7 @@ JVM = {
     'Development': {
         'dev.glasslauncher.LayoutTest': 9,
         'dev.glasslauncher.dream.ScreensaverTimeoutTest': 4,
-        'dev.glasslauncher.home.DevelopmentUiTest': 1,
+        'dev.glasslauncher.home.DevelopmentUiTest': 13,
         'dev.glasslauncher.system.DevelopmentIsolationTest': 15,
         'dev.glasslauncher.system.KeysServicePolicyTest': 10,
         'dev.glasslauncher.system.KeysServiceTest': 2,

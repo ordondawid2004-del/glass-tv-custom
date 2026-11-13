@@ -7607,9 +7607,9 @@
     {
       "path": "app/src/testDevelopment/java/dev/glasslauncher/home/DevelopmentUiTest.kt",
       "role": "A",
-      "reason": "Enthält verbindliche M1-Klasse(n); übrige Klassen sind einzeln getrennt klassifiziert.",
+      "reason": "Verbindliche M1-/M2-Development-Isolation, deutsche Compose-Abläufe, App-Start, D-Pad, Ordner, Einstellungen und Zurück; gerätefrei mit Prozess-Tripwire.",
       "facts": {
-        "sha256": "1edb8d72548bfe712c9049369b1e761e759482718f5ae91a4b5789541c2acc0b",
+        "sha256": "e8a843fe411ce04d6a366d1eb6501fb71444054b0f21837dd41e836184cbd97c",
         "declarations": [
           "DevelopmentUiTest"
         ],
@@ -7617,7 +7617,19 @@
           {
             "name": "dev.glasslauncher.home.DevelopmentUiTest",
             "methods": [
-              "remoteSettingsKeyOpensOnlyPrivateDevelopmentSettings"
+              "appMenuCreatesSingleGermanFolderWithDone",
+              "backFromHomeFinishesOnlyThisActivity",
+              "dpadMovesBetweenTilesAndRowsWithoutLosingFocus",
+              "emptyHomeExplainsHowToRestoreAppsAndSettingsStayReachable",
+              "failedAppLaunchShowsGermanNoticeWithoutSystemActions",
+              "folderCanOpenAndRenameDialogBackReturnsFocus",
+              "folderRemovalOpensOnCancelAndBackKeepsItsApps",
+              "germanHomeAndContextMenuEvenOnEnglishSystem",
+              "hidingAnAppOffersRestoreInSettings",
+              "remoteSettingsKeyOpensOnlyPrivateDevelopmentSettings",
+              "searchShowsOnlyVisibleInstalledAppsAndBackReturnsHome",
+              "selectedAppLaunchesOnceAndHomeResumesWithoutPrivilegedActions",
+              "themeMotionGlassTextAndWallpaperAreSavedOnlyInOwnConfig"
             ],
             "ambiguous": false
           }

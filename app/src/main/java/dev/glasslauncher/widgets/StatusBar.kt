@@ -88,7 +88,7 @@ fun StatusPill(
             .focusGroup(),
     ) {
         if (onSearch != null) FocusTile(
-            label = "Search",
+            label = androidx.compose.ui.res.stringResource(dev.glasslauncher.R.string.tvh_search),
             onClick = onSearch,
             onLongClick = onSearch,
             shape = CircleShape,
@@ -110,7 +110,7 @@ fun StatusPill(
         ) { focused -> NoticeFace(focused, onLight, noticeCount) }
         // Now Playing is a Home takeover and a Control Center card now, not a pill.
         FocusTile(
-            label = "Status and Control Center",
+            label = androidx.compose.ui.res.stringResource(dev.glasslauncher.R.string.tvh_status),
             onClick = onSelect,
             onLongClick = onSelect,
             shape = Shapes.pill,

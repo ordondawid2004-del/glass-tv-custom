@@ -179,6 +179,7 @@ fun Modifier.trapFocus(active: Boolean): Modifier =
  */
 @Composable
 fun SidePanel(active: Boolean, width: Dp = 420.dp, compact: Boolean = false, paneTitle: String = "Menu", content: @Composable BoxScope.() -> Unit) {
+    val panelLabel = if (paneTitle == "Menu") androidx.compose.ui.res.stringResource(dev.glasslauncher.R.string.tvh_menu) else paneTitle
     val enter = rememberOverlayEnter()
     val reduceMotion = dev.glasslauncher.ui.LocalUiPrefs.current.reduceMotion
     // No dimming behind it (tvOS doesn't dim for these, and a full-screen scrim is an extra GPU pass).
@@ -199,7 +200,7 @@ fun SidePanel(active: Boolean, width: Dp = 420.dp, compact: Boolean = false, pan
                     else translationX = OverlayMotion.slide(enter.value, reduceMotion) * 80.dp.toPx()
                 }
                 .trapFocus(active)
-                .semantics { this.paneTitle = paneTitle },
+                .semantics { this.paneTitle = panelLabel },
             content = content,
         )
     }
@@ -450,7 +451,7 @@ fun SettingsPage(active: Boolean, content: @Composable BoxScope.() -> Unit) {
     // Opened out of its tile, the page comes up under the zoom's window (which fades off it) instead of fading in itself.
     val transition = LocalAppTransition.current
     val underWindow = remember { transition?.pageOpening == true }
-    FullOverlay(active, scale = false, instant = underWindow, paneTitle = "Settings") {
+    FullOverlay(active, scale = false, instant = underWindow, paneTitle = androidx.compose.ui.res.stringResource(dev.glasslauncher.R.string.tvh_settings)) {
         // A calm washed page, not glass over Home: through the glass, the grid and the shelf's giant
         // wordmark ghosted behind the rows (audit 9.3). Tinted faintly by the scene's own colour.
         // The scene's mean hue tints it (the audit's spec: a white capsule on a flat near-white page has weak contrast).
@@ -552,7 +553,7 @@ fun Modifier.fadeBottom(height: androidx.compose.ui.unit.Dp, into: androidx.comp
 fun AnchoredMenu(
     active: Boolean,
     anchor: androidx.compose.ui.geometry.Rect?,
-    width: Dp = 220.dp,
+    width: Dp = if (dev.glasslauncher.system.RuntimeSafety.isolated) 300.dp else 220.dp,
     content: @Composable androidx.compose.foundation.layout.ColumnScope.(androidx.compose.ui.focus.FocusRequester) -> Unit,
 ) {
     val enter = rememberOverlayEnter()

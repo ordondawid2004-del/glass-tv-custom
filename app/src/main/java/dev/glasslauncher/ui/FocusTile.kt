@@ -77,6 +77,7 @@ fun FocusTile(
     val longFired = remember { booleanArrayOf(false) }
     val prefs = LocalUiPrefs.current
     val view = LocalView.current
+    val optionsLabel = androidx.compose.ui.res.stringResource(dev.glasslauncher.R.string.tvh_options)
 
     val scale by animateFloatAsState(
         when {
@@ -252,7 +253,7 @@ fun FocusTile(
                 contentDescription = label
                 role = Role.Button
                 onClick { onClick(); true }
-                if (onLongClick != null) onLongClick(label = "Options") { onLongClick(); true }
+                if (onLongClick != null) onLongClick(label = optionsLabel) { onLongClick(); true }
             }
             .focusable(),
     ) {

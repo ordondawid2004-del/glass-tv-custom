@@ -1,6 +1,8 @@
 package dev.glasslauncher.home
 
 import dev.glasslauncher.system.RuntimeSafety
+import dev.glasslauncher.R
+import androidx.compose.ui.res.stringResource
 
 import android.view.KeyEvent as AndroidKeyEvent
 import androidx.activity.compose.BackHandler
@@ -314,7 +316,8 @@ fun HomeScreen(model: HomeModel, homePresses: Flow<HomeRequest>) {
     var moving by remember { mutableStateOf<String?>(null) }
     // Settings was opened from its tile (with the zoom): its close plays back into that tile.
     var settingsFromTile by remember { mutableStateOf(false) }
-    val settingsEntry = remember { dev.glasslauncher.apps.AppEntry("dev.glasslauncher.settings", "Settings", android.content.ComponentName("dev.glasslauncher", "dev.glasslauncher.MainActivity")) }
+    val settingsLabel = stringResource(R.string.tvh_settings)
+    val settingsEntry = remember(settingsLabel) { dev.glasslauncher.apps.AppEntry("dev.glasslauncher.settings", settingsLabel, android.content.ComponentName("dev.glasslauncher", "dev.glasslauncher.MainActivity")) }
     val gearGlyph = remember {
         runCatching {
             val d = androidx.core.content.ContextCompat.getDrawable(context, dev.glasslauncher.R.drawable.ic_settings)!!
@@ -734,6 +737,7 @@ fun HomeScreen(model: HomeModel, homePresses: Flow<HomeRequest>) {
         dev.glasslauncher.system.RemoteKeysService.instance?.controlCenter?.detach()
     }
     fun firstKey(): String? = layout.dock.firstOrNull()?.let { appKey(it.packageName) } ?: layout.grid.firstOrNull()?.key
+        ?: if (RuntimeSafety.isolated) SETTINGS_TILE_KEY else null
 
     fun exists(key: String) = key == SETTINGS_TILE_KEY ||
         layout.dock.any { appKey(it.packageName) == key } || layout.grid.any { it.key == key }
@@ -1373,6 +1377,10 @@ fun HomeScreen(model: HomeModel, homePresses: Flow<HomeRequest>) {
                 }
             }
 
+            if (RuntimeSafety.isolated && !expanded && takeover == null && overlays.isEmpty() && moving == null) {
+                DevelopmentWelcome(layout, Modifier.align(Alignment.TopStart).graphicsLayer { alpha = idle.chromeAlpha * reveal.value })
+            }
+
             val noticeTick = dev.glasslauncher.system.NoticeStore.state.value
             StatusPill(
                 cfg = cfg,
@@ -1497,7 +1505,7 @@ private fun BoxScope.StartupMark(loading: Boolean, alpha: () -> Float) {
         if (loading) breath.animateTo(0.7f, androidx.compose.animation.core.infiniteRepeatable(tween(1400), androidx.compose.animation.core.RepeatMode.Reverse))
     }
     Text(
-        "VITRE",
+        stringResource(R.string.tvh_brand),
         style = Type.title.copy(fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold),
         color = Color.White,
         modifier = Modifier.align(Alignment.Center).graphicsLayer { this.alpha = breath.value * alpha() },
@@ -2012,7 +2020,7 @@ private fun SettingsCell(focusRequester: FocusRequester, onFocused: () -> Unit, 
     val tileBounds = remember { TileBounds() }
     val anchorStore = LocalMenuAnchor.current
     TileWithLabel(
-        label = "Settings",
+        label = stringResource(R.string.tvh_settings),
         tag = "settings-tile",
         moving = false,
         isNew = false,

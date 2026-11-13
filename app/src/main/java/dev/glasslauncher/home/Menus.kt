@@ -1,6 +1,7 @@
 package dev.glasslauncher.home
 
 import dev.glasslauncher.system.RuntimeSafety
+import dev.glasslauncher.R
 
 import android.view.KeyEvent as AndroidKeyEvent
 import androidx.compose.foundation.Image
@@ -113,6 +114,7 @@ fun OverlayContent(
     startFolderMove: (String) -> Unit = {},
     stopFolderMove: () -> Unit = {},
 ) {
+    val ui = androidx.compose.ui.platform.LocalResources.current
     if (RuntimeSafety.isolated && !developmentOverlayAllowed(overlay)) return
     when (overlay) {
         is Overlay.AppMenu -> AnchoredMenu(active, overlay.anchor) { first -> AppMenuBody(overlay, model, first, open, closeAll, startMove, startFolderMove) }
@@ -125,24 +127,24 @@ fun OverlayContent(
                 overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
                 modifier = Modifier.padding(start = 18.dp, end = 18.dp, top = 2.dp, bottom = 2.dp).testTag("menu-header"),
             )
-            MenuRow("Open", { closeAll(); open(Overlay.FolderOpen(overlay.folder.id)) }, Modifier.focusRequester(first))
-            MenuRow("Rename", {
-                open(Overlay.TextInput("Rename Folder", overlay.folder.name) { model.renameFolder(overlay.folder.id, it); closeAll() })
+            MenuRow(ui.getString(R.string.tvh_open), { closeAll(); open(Overlay.FolderOpen(overlay.folder.id)) }, Modifier.focusRequester(first))
+            MenuRow(ui.getString(R.string.tvh_rename), {
+                open(Overlay.TextInput(ui.getString(R.string.tvh_rename_folder), overlay.folder.name) { model.renameFolder(overlay.folder.id, it); closeAll() })
             })
-            MenuRow("Move", { startMove(folderKey(overlay.folder.id)) })
-            MenuRow("Remove Folder", {
-                open(Overlay.Confirm("Remove “${overlay.folder.name}”?", "Its apps go back to Home; nothing is uninstalled.", "Remove Folder", destructive = true) {
+            MenuRow(ui.getString(R.string.tvh_move), { startMove(folderKey(overlay.folder.id)) })
+            MenuRow(ui.getString(R.string.tvh_remove_folder), {
+                open(Overlay.Confirm(ui.getString(R.string.tvh_remove_question, overlay.folder.name), ui.getString(R.string.tvh_remove_message), ui.getString(R.string.tvh_remove_folder), destructive = true) {
                     model.deleteFolder(overlay.folder.id); closeAll()
                 })
             })
         }
         is Overlay.FolderPicker -> SidePanel(active) {
             MenuList(active) { first ->
-                PanelTitle("Move to Folder")
-                MenuRow("New Folder", {
-                    val id = model.newFolder(overlay.app.packageName, "New Folder")
+                PanelTitle(ui.getString(R.string.tvh_move_folder))
+                MenuRow(ui.getString(R.string.tvh_new_folder), {
+                    val id = model.newFolder(overlay.app.packageName, ui.getString(R.string.tvh_new_folder))
                     closeAll()
-                    open(Overlay.TextInput("Name Folder", "New Folder") { model.renameFolder(id, it); closeAll() })
+                    open(Overlay.TextInput(ui.getString(R.string.tvh_name_folder), ui.getString(R.string.tvh_new_folder)) { model.renameFolder(id, it); closeAll() })
                 }, Modifier.focusRequester(first))
                 cfg.folders.filter { f -> layout.grid.any { it.key == folderKey(f.id) } }.forEach { f ->
                     MenuRow(f.name, { model.addToFolder(overlay.app.packageName, f.id); closeAll() }, value = "${f.apps.size}")
@@ -161,7 +163,7 @@ fun OverlayContent(
         Overlay.ControlCenter -> ControlCenter({ model.edit(it) }, cfg, active, open, closeAll, close)
         Overlay.Notices -> NoticeDrawer(cfg, active, open, close)
         Overlay.AppSwitcher -> AppSwitcher(model, layout, cfg, active, closeAll)
-        Overlay.Search -> SearchHost(model, layout, active, closeAll)
+        Overlay.Search -> if (RuntimeSafety.isolated) SidePanel(active, width = 460.dp) { DevelopmentSearch(model, layout, cfg, active, open, closeAll) } else SearchHost(model, layout, active, closeAll)
         Overlay.Remotes -> SettingsPage(active) { RemotesPanel(active) }
         Overlay.Downloads -> SettingsPage(active) { DownloadsPage(model, cfg, active, open, close) }
         is Overlay.DownloadMenu -> SidePanel(active) { DownloadMenuBody(overlay.id, active, open, close) }
@@ -227,6 +229,7 @@ private fun ColumnScope.AppMenuBody(
     startMove: (String) -> Unit,
     startFolderMove: (String) -> Unit,
 ) {
+    val ui = androidx.compose.ui.platform.LocalResources.current
     val app = overlay.app
     // tvOS context menu: a short list beside the tile; Move to… opens a second list in the same place.
     var firstRow = Modifier.focusRequester(first)
@@ -239,15 +242,15 @@ private fun ColumnScope.AppMenuBody(
         modifier = Modifier.padding(start = 18.dp, end = 18.dp, top = 2.dp, bottom = 2.dp).testTag("menu-header"),
     )
     if (overlay.folderId == null) {
-        MenuRow("Edit Home Screen", { startMove(appKey(app.packageName)) }, f(), leading = { MenuIcon(dev.glasslauncher.R.drawable.ic_tv) })
+        MenuRow(ui.getString(R.string.tvh_edit_home), { startMove(appKey(app.packageName)) }, f(), leading = { MenuIcon(dev.glasslauncher.R.drawable.ic_tv) })
     } else {
         // Inside an open folder: move this app among the folder's apps (the same move mode, scoped to the folder).
-        MenuRow("Rearrange Folder", { startFolderMove(appKey(app.packageName)) }, f(), leading = { MenuIcon(dev.glasslauncher.R.drawable.ic_apps) })
+        MenuRow(ui.getString(R.string.tvh_rearrange_folder), { startFolderMove(appKey(app.packageName)) }, f(), leading = { MenuIcon(dev.glasslauncher.R.drawable.ic_apps) })
     }
-    MenuRow("Move to…", { open(Overlay.MoveTo(app, overlay.inDock, overlay.folderId, overlay.anchor)) }, f(), chevron = true,
+    MenuRow(ui.getString(R.string.tvh_move_to), { open(Overlay.MoveTo(app, overlay.inDock, overlay.folderId, overlay.anchor)) }, f(), chevron = true,
         leading = { MenuIcon(dev.glasslauncher.R.drawable.ic_drive_file_move) })
     if (!RuntimeSafety.isolated) MenuRow("Change Icon", { open(Overlay.IconPicker(app)) }, leading = { MenuIcon(dev.glasslauncher.R.drawable.ic_image) })
-    MenuRow("Hide", { model.hide(app.packageName); closeAll() }, leading = { MenuIcon(dev.glasslauncher.R.drawable.ic_visibility_off) })
+    MenuRow(ui.getString(R.string.tvh_hide), { model.hide(app.packageName); closeAll() }, leading = { MenuIcon(dev.glasslauncher.R.drawable.ic_visibility_off) })
     if (RuntimeSafety.isolated) return
     MenuRow("App Info", { closeAll(); model.appInfo(app) }, leading = { MenuIcon(dev.glasslauncher.R.drawable.ic_info) })
     // The destructive action sits apart from the rest, as in tvOS menus.
@@ -267,24 +270,25 @@ private fun ColumnScope.MoveToBody(
     open: (Overlay) -> Unit,
     closeAll: () -> Unit,
 ) {
+    val ui = androidx.compose.ui.platform.LocalResources.current
     val app = overlay.app
     var firstRow = Modifier.focusRequester(first)
     fun f(): Modifier = firstRow.also { firstRow = Modifier }
     when {
-        overlay.inDock -> MenuRow("Home Screen", { model.removeFromDock(app.packageName); closeAll() }, f())
+        overlay.inDock -> MenuRow(ui.getString(R.string.tvh_home), { model.removeFromDock(app.packageName); closeAll() }, f())
         overlay.folderId != null -> {
-            MenuRow("Home Screen", { model.removeFromFolder(app.packageName, overlay.folderId); closeAll() }, f())
-            MenuRow("App Dock", { model.addToDock(app.packageName); closeAll() })
+            MenuRow(ui.getString(R.string.tvh_home), { model.removeFromFolder(app.packageName, overlay.folderId); closeAll() }, f())
+            MenuRow(ui.getString(R.string.tvh_dock), { model.addToDock(app.packageName); closeAll() })
         }
-        else -> MenuRow("App Dock", { model.addToDock(app.packageName); closeAll() }, f())
+        else -> MenuRow(ui.getString(R.string.tvh_dock), { model.addToDock(app.packageName); closeAll() }, f())
     }
     cfg.folders.filter { fo -> fo.id != overlay.folderId && layout.grid.any { it.key == folderKey(fo.id) } }.forEach { fo ->
         MenuRow(fo.name, { model.addToFolder(app.packageName, fo.id); closeAll() }, value = "${fo.apps.size}")
     }
-    MenuRow("New Folder", {
-        val id = model.newFolder(app.packageName, "New Folder")
+    MenuRow(ui.getString(R.string.tvh_new_folder), {
+        val id = model.newFolder(app.packageName, ui.getString(R.string.tvh_new_folder))
         closeAll()
-        open(Overlay.TextInput("Name Folder", "New Folder") { model.renameFolder(id, it); closeAll() })
+        open(Overlay.TextInput(ui.getString(R.string.tvh_name_folder), ui.getString(R.string.tvh_new_folder)) { model.renameFolder(id, it); closeAll() })
     })
 }
 
@@ -420,6 +424,7 @@ internal fun SystemTextField(
 
 @Composable
 private fun TextInputBody(overlay: Overlay.TextInput, active: Boolean, close: () -> Unit, open: (Overlay) -> Unit) {
+    val ui = androidx.compose.ui.platform.LocalResources.current
     val palette = LocalPalette.current
     var text by remember { mutableStateOf(overlay.initial) }
     var editing by remember { mutableStateOf(false) }
@@ -453,16 +458,16 @@ private fun TextInputBody(overlay: Overlay.TextInput, active: Boolean, close: ()
             SystemTextField(
                 value = text, onValueChange = { text = it }, focusRequester = field,
                 onFocusLost = { if (editing) editing = false },
-                isPassword = overlay.isPassword, keyboardType = if (overlay.isPassword) KeyboardType.Password else KeyboardType.Uri,
+                isPassword = overlay.isPassword, keyboardType = if (overlay.isPassword) KeyboardType.Password else if (RuntimeSafety.isolated) KeyboardType.Text else KeyboardType.Uri,
                 imeAction = ImeAction.Done, onAction = { submit() }, label = overlay.title,
                 modifier = Modifier.fillMaxWidth().testTag("text-input"),
             )
         } else {
             MenuRow(
-                title = if (text.isEmpty()) "Empty" else if (overlay.isPassword) "\u2022".repeat(text.length) else text,
+                title = if (text.isEmpty()) ui.getString(R.string.tvh_empty) else if (overlay.isPassword) "\u2022".repeat(text.length) else text,
                 onClick = { editing = true },
                 modifier = Modifier.focusRequester(editRow).testTag("text-value"),
-                value = "Edit",
+                value = ui.getString(R.string.tvh_edit),
             )
         }
         if (overlay.hint.isNotEmpty()) Hint(overlay.hint)
@@ -479,9 +484,9 @@ private fun TextInputBody(overlay: Overlay.TextInput, active: Boolean, close: ()
                 values["value"]?.takeIf { it.isNotBlank() }?.let { text = it; submit() }
             })
         }, value = "QR code")
-        MenuRowPair("Done", { submit() }, "Cancel", { keyboard?.hide(); close() })
+        MenuRowPair(ui.getString(R.string.tvh_done), { submit() }, ui.getString(R.string.tvh_cancel), { keyboard?.hide(); close() })
         if (overlay.suggestions.isNotEmpty()) {
-            SectionLabel("Recent")
+            SectionLabel(ui.getString(R.string.tvh_recent))
             overlay.suggestions.forEach { s -> MenuRow(s, { text = s; submit() }) }
         }
     }
@@ -500,6 +505,7 @@ private fun FolderView(
     rearranging: String? = null,
     stopRearranging: () -> Unit = {},
 ) {
+    val ui = androidx.compose.ui.platform.LocalResources.current
     val folder = layout.grid.filterIsInstance<GridItem.FolderItem>().firstOrNull { it.folder.id == folderId }
     LaunchedEffect(folder == null) { if (folder == null) close() }
     folder ?: return
@@ -543,7 +549,7 @@ private fun FolderView(
         else morph.animateTo(1f, androidx.compose.animation.core.spring(dampingRatio = 0.9f, stiffness = 420f))
     }
     SnapshotBackdrop({ morph.value.coerceIn(0f, 1f) }, LocalBackdrop.current.overlay, fallbackGlass = true)
-    FullOverlay(active, paneTitle = "Folder") {
+    FullOverlay(active, paneTitle = ui.getString(R.string.tvh_folder)) {
         val leaving = folderLeaving
         var panelBounds by remember { mutableStateOf<androidx.compose.ui.geometry.Rect?>(null) }
         Column(
@@ -585,11 +591,11 @@ private fun FolderView(
         ) {
             Spacer(Modifier.height(FolderGeometry.capsuleTop))
             FocusTile(
-                label = "Folder name, ${folder.folder.name}",
+                label = ui.getString(R.string.tvh_folder_name, folder.folder.name),
                 shape = Shapes.pill,
                 focusedScale = 1.06f,
                 shadow = false,
-                onClick = { open(Overlay.TextInput("Rename Folder", folder.folder.name) { model.renameFolder(folderId, it) }) },
+                onClick = { open(Overlay.TextInput(ui.getString(R.string.tvh_rename_folder), folder.folder.name) { model.renameFolder(folderId, it) }) },
                 modifier = Modifier.testTag("folder-title"),
             ) { focused ->
                 Box(
@@ -779,6 +785,7 @@ private fun TipsCard(active: Boolean, dismiss: () -> Unit) {
  */
 @Composable
 private fun ConfirmCard(c: Overlay.Confirm, active: Boolean, close: () -> Unit) {
+    val ui = androidx.compose.ui.platform.LocalResources.current
     val palette = LocalPalette.current
     val first = remember { FocusRequester() }
     LaunchedEffect(active) { if (active) { withFrameNanos { }; runCatching { first.requestFocus() } } }
@@ -788,7 +795,7 @@ private fun ConfirmCard(c: Overlay.Confirm, active: Boolean, close: () -> Unit) 
         Spacer(Modifier.height(6.dp))
         // A destructive card opens on Cancel: a stray Select must not replace or remove anything.
         MenuRowPair(
-            c.confirm, { close(); c.onConfirm() }, "Cancel", close,
+            c.confirm, { close(); c.onConfirm() }, ui.getString(R.string.tvh_cancel), close,
             leftModifier = if (c.destructive) Modifier else Modifier.focusRequester(first),
             rightModifier = if (c.destructive) Modifier.focusRequester(first) else Modifier,
             leftDestructive = c.destructive,
@@ -824,7 +831,7 @@ internal fun AlertCard(active: Boolean, content: @Composable ColumnScope.() -> U
         }
         Box(Modifier.graphicsLayer { alpha = card.value }) {
             // About 252 dp (tvOS's 504 px alert), the title and message leading, the buttons centred.
-            GlassBoxCard(Modifier.width(252.dp)) {
+            GlassBoxCard(Modifier.width(if (RuntimeSafety.isolated) 400.dp else 252.dp)) {
                 Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp), horizontalAlignment = Alignment.Start, content = content)
             }
         }

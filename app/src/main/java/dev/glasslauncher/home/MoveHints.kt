@@ -57,6 +57,7 @@ internal fun moveHints(inDock: Boolean, inFolder: Boolean): List<MoveHint> = whe
 @Composable
 internal fun MoveBanner(key: String, layout: HomeLayout, modifier: Modifier = Modifier, inFolder: Boolean = false) {
     val palette = LocalPalette.current
+    val ui = androidx.compose.ui.platform.LocalResources.current
     val inDock = layout.dock.any { appKey(it.packageName) == key }
     val scrim = if (palette.light) Color.White.copy(alpha = 0.72f) else Color.Black.copy(alpha = 0.62f)
     Row(
@@ -74,17 +75,31 @@ internal fun MoveBanner(key: String, layout: HomeLayout, modifier: Modifier = Mo
         horizontalArrangement = Arrangement.spacedBy(26.dp),
     ) {
         moveHints(inDock, inFolder).forEach { hint ->
+            val label = ui.getString(when (hint.label) {
+                "Rearrange" -> R.string.tvh_rearrange
+                "Move to Apps" -> R.string.tvh_to_apps
+                "Add to Top Row" -> R.string.tvh_add_top
+                "Done" -> R.string.tvh_done
+                else -> R.string.tvh_move
+            })
+            val keyLabel = ui.getString(when (hint.key) {
+                HintKey.Arrows -> R.string.tvh_arrows
+                HintKey.LeftRight -> R.string.tvh_left_right
+                HintKey.Up -> R.string.tvh_up
+                HintKey.Down -> R.string.tvh_down
+                HintKey.Select -> R.string.tvh_select
+            })
             Row(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(9.dp),
                 modifier = Modifier
                     .testTag("move-hint:${hint.label}")
                     // The glyph chips are pictures: say the key in words for TalkBack.
-                    .semantics(mergeDescendants = true) { contentDescription = "${hint.key.words}: ${hint.label}" },
+                    .semantics(mergeDescendants = true) { contentDescription = "$keyLabel: $label" },
             ) {
                 KeyChip(hint.key)
                 androidx.compose.foundation.text.BasicText(
-                    hint.label,
+                    label,
                     style = Type.secondary.copy(color = palette.secondary),
                     maxLines = 1,
                     overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
@@ -106,7 +121,7 @@ private fun RowScope.KeyChip(key: HintKey) {
         horizontalArrangement = Arrangement.spacedBy(3.dp),
     ) {
         when (key) {
-            HintKey.Select -> androidx.compose.foundation.text.BasicText("Select", style = Type.caption.copy(color = palette.primary))
+            HintKey.Select -> androidx.compose.foundation.text.BasicText(androidx.compose.ui.res.stringResource(R.string.tvh_select), style = Type.caption.copy(color = palette.primary))
             HintKey.Arrows -> listOf(180f, 0f, 270f, 90f).forEach { Arrow(it) }
             HintKey.LeftRight -> listOf(180f, 0f).forEach { Arrow(it) }
             HintKey.Up -> Arrow(270f)
