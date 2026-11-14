@@ -65,7 +65,7 @@ internal object SceneImages {
     private val decoder = Mutex()
     suspend fun load(context: Context, scene: HomeScene, sampleSize: Int = 1): Bitmap? = decoder.withLock {
         withContext(Dispatchers.IO) {
-            val result = decode { context.assets.open("scenes/${scene.asset}.jpg") to sampleSize }
+            val result = decode { checkNotNull(SceneImages::class.java.getResourceAsStream("/m3-scenes/${scene.asset}.jpg")) to sampleSize }
             try { ensureActive() } catch (e: kotlinx.coroutines.CancellationException) { result?.recycle(); throw e }
             result
         }

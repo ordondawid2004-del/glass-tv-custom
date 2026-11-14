@@ -4463,6 +4463,20 @@
       ]
     },
     {
+      "path": "app/src/test/java/dev/glasslauncher/shots/GlassReviewFixture.kt",
+      "role": "B",
+      "reason": "M3.1-Testhilfen: neutrale PackageManager-Grafiken bzw. archiviertes M3-Rendering; kein Produktionspfad und keine eigenständigen JUnit-Fälle.",
+      "facts": {
+        "sha256": "4ad5109e21d56020d0615ebee9d6c4a1304f468f4b0c5b207301c955666e0097",
+        "declarations": [
+          "GlassReviewFixture"
+        ],
+        "test_classes": [],
+        "unparsed_test_annotations": 0
+      },
+      "classes": []
+    },
+    {
       "path": "app/src/test/java/dev/glasslauncher/shots/HeroSettleTest.kt",
       "role": "B",
       "reason": "Legacy-Home-Fixtures, Bild-/Frame- oder funktionale Fokusprüfung. M1-Oberfläche abweichend; Focus nicht pauschal als Pixeltest behandeln, separat adaptieren.",
@@ -7607,9 +7621,9 @@
     {
       "path": "app/src/testDevelopment/java/dev/glasslauncher/home/DevelopmentUiTest.kt",
       "role": "A",
-      "reason": "M3: Native isolierte Home-Oberfläche, Szenen/Uhr, installierte App-Grafiken, Fokus/Start/Ordner/Suche/Einstellungen und echte Layoutgrenzen mit Prozess-Tripwire; gerätefrei unter Development.",
+      "reason": "M3.1: ursprüngliche Glass-Architektur, sichere Navigation, dynamische Apps, deutsches UI, Artwork und archivierter M3-Vergleich; verpflichtend in Development.",
       "facts": {
-        "sha256": "a91f24a53d606971c71a0ae30bd8875f391e96bf5fa8faa719836ecc6fc8c70a",
+        "sha256": "f5ce3aa2af964aaeea1c0953e1d8f373649afdf89bcf22d44aca0afda8eadfd5",
         "declarations": [
           "DevelopmentUiTest"
         ],
@@ -7617,39 +7631,43 @@
           {
             "name": "dev.glasslauncher.home.DevelopmentUiTest",
             "methods": [
-              "allAppsAreReachableAndBackRestoresDockAction",
               "appMenuCreatesSingleGermanFolderWithDone",
               "backFromHomeFinishesOnlyThisActivity",
-              "clockAndSceneRefreshOnResume",
+              "blockedHomeRequestsCannotOpenSystemPanels",
               "declaredIconIsUsedWhenBannerIsMissing",
+              "developmentUsesGlassArchitectureEvenWithSavedPremiumScene",
               "dpadMovesBetweenTilesAndRowsWithoutLosingFocus",
               "emptyHomeExplainsHowToRestoreAppsAndSettingsStayReachable",
-              "emptyLightHomeAndAllAppsRemainNavigable",
-              "eveningHomeRendersWithoutClockOrDockCollisions",
+              "emptyLightHomeAndSettingsRemainNavigable",
               "failedAppLaunchShowsGermanNoticeWithoutSystemActions",
               "folderCanOpenAndRenameDialogBackReturnsFocus",
               "folderRemovalOpensOnCancelAndBackKeepsItsApps",
               "germanDateAndTwelveAndTwentyFourHourClockUseLocalTime",
               "germanHomeAndContextMenuEvenOnEnglishSystem",
+              "glassAppHeroUsesInstalledBanner",
+              "glassClockRefreshesOnResume",
+              "glassSettingsLabelsFitAndHeroModeWorks",
               "hidingAnAppOffersRestoreInSettings",
+              "historicalPremiumHomeComparisonOnly",
               "infoIsOnlyShownAfterOpeningInfo",
               "installedBannerPrecedesBuiltinArtAndIcon",
               "lightFolderAndConfirmationKeepGermanTextReadable",
-              "lightHomeAndMenusHaveReadableSeparateSurfaces",
+              "lightHomeAndMenusHaveReadableGlassSurfaces",
               "longFolderNameAndLargeTextDoNotClipActions",
               "longOkOpensContextMenuWithoutLaunchingApp",
+              "longOkOpensSafeAppMenuAndBackRestoresFocus",
               "missingArtworkUsesNeutralTileAndSharesBoundedCache",
-              "morningHomeHasOneCompleteDockAndNoDevelopmentChrome",
               "moveHelpIsOutsideDockAndActuallyReorders",
-              "nightHomeRendersWithoutClockOrDockCollisions",
+              "nonMediaLauncherAppsAreDynamicallyDiscoveredAndSearchable",
               "oldConfigDefaultsAndManualSceneRoundTrip",
+              "originalGridRowsAreReachableAndBackRestoresDock",
               "remoteSettingsKeyOpensOnlyPrivateDevelopmentSettings",
-              "scenePreviewsAndAutomaticChoicePersist",
+              "savedNightSceneDoesNotReplaceGlassBackdrop",
               "sceneScheduleHonoursBoundariesAndUnknownSettings",
-              "sceneThumbnailsHaveUnclippedGermanLabels",
               "scenesDecodeWithinMemoryLimitAndMissingOrInvalidDataFallBack",
               "searchShowsOnlyVisibleInstalledAppsAndBackReturnsHome",
               "selectedAppLaunchesOnceAndHomeResumesWithoutPrivilegedActions",
+              "settingsExposeWorkingGlassWallpaperAndClockInsteadOfScenes",
               "smallerTvLayoutKeepsClockAndDockOnScreen",
               "textEntryRemainsUsableWithKeyboardSizedWindowReduction",
               "textInputUsesItsOwnPanelAndBackPreservesSearch",
@@ -7664,10 +7682,38 @@
         {
           "name": "dev.glasslauncher.home.DevelopmentUiTest",
           "role": "A",
-          "reason": "Verbindliche M1-Sicherheits-/Funktionsregression gemäß freigegebenem Filter; tatsächliche JUnit-Ausführung maßgeblich.",
+          "reason": "M3.1: ursprüngliche Glass-Architektur, sichere Navigation, dynamische Apps, deutsches UI, Artwork und archivierter M3-Vergleich; verpflichtend in Development.",
           "variant": "Development"
         }
       ]
+    },
+    {
+      "path": "app/src/testDevelopment/java/dev/glasslauncher/home/PremiumHome.kt",
+      "role": "B",
+      "reason": "M3.1-Testhilfen: neutrale PackageManager-Grafiken bzw. archiviertes M3-Rendering; kein Produktionspfad und keine eigenständigen JUnit-Fälle.",
+      "facts": {
+        "sha256": "090445a4cf659540aee0dc253605fdd185c7ebaad143ccd3d99691c94d7961f1",
+        "declarations": [],
+        "test_classes": [],
+        "unparsed_test_annotations": 0
+      },
+      "classes": []
+    },
+    {
+      "path": "app/src/testDevelopment/java/dev/glasslauncher/home/PremiumScene.kt",
+      "role": "B",
+      "reason": "M3.1-Testhilfen: neutrale PackageManager-Grafiken bzw. archiviertes M3-Rendering; kein Produktionspfad und keine eigenständigen JUnit-Fälle.",
+      "facts": {
+        "sha256": "c637eb50a274fefd3101f3589e62d92ce6a64fd1f74e3f649744e50eaf0f5f5e",
+        "declarations": [
+          "HomeScene",
+          "HomeTime",
+          "SceneImages"
+        ],
+        "test_classes": [],
+        "unparsed_test_annotations": 0
+      },
+      "classes": []
     },
     {
       "path": "app/src/testDevelopment/java/dev/glasslauncher/system/DevelopmentIsolationTest.kt",
@@ -7710,6 +7756,38 @@
           "role": "A",
           "reason": "Verbindliche M1-Sicherheits-/Funktionsregression gemäß freigegebenem Filter; tatsächliche JUnit-Ausführung maßgeblich.",
           "variant": "Development"
+        }
+      ]
+    },
+    {
+      "path": "app/src/testOriginal/java/dev/glasslauncher/home/GlassReferenceTest.kt",
+      "role": "B",
+      "reason": "Gerätefreie visuelle Original-Referenz mit unterdrücktem Application-Startup und Prozess-Tripwire; separater lokaler Vergleich, nicht Development-kompatibel.",
+      "facts": {
+        "sha256": "6ef67611bd359bf8585ed98c1cadac3cf23b56e22e4e4942bcded02061b3854f",
+        "declarations": [
+          "GlassReferenceApplication",
+          "GlassReferenceTest"
+        ],
+        "test_classes": [
+          {
+            "name": "dev.glasslauncher.home.GlassReferenceTest",
+            "methods": [
+              "originalAppMenuReference",
+              "originalDarkHomeReference",
+              "originalLightHomeReference"
+            ],
+            "ambiguous": false
+          }
+        ],
+        "unparsed_test_annotations": 0
+      },
+      "classes": [
+        {
+          "name": "dev.glasslauncher.home.GlassReferenceTest",
+          "role": "B",
+          "reason": "Gerätefreie visuelle Original-Referenz mit unterdrücktem Application-Startup und Prozess-Tripwire; separater lokaler Vergleich, nicht Development-kompatibel.",
+          "variant": null
         }
       ]
     },

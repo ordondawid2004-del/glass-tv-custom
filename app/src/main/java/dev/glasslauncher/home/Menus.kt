@@ -159,9 +159,7 @@ fun OverlayContent(
         is Overlay.AirPlayCode -> AirPlayCodeCard(overlay, active, close)
         Overlay.Tips -> FullOverlay(active, paneTitle = "Welcome to VITRE") { TipsCard(active) { model.edit { it.copy(tipsSeen = true) }; close() } }
         is Overlay.FolderOpen -> FolderView(overlay.folderId, overlay.anchor, model, layout, active, open, close, folderMoving, stopFolderMove)
-        Overlay.Settings -> if (RuntimeSafety.isolated) FullOverlay(active, scale = false) {
-            dev.glasslauncher.settings.DevelopmentSettings(model, cfg, active)
-        } else SettingsPage(active) { SettingsPanel(model, cfg, layout, active, open, close) }
+        Overlay.Settings -> SettingsPage(active) { SettingsPanel(model, cfg, layout, active, open, close) }
         Overlay.ControlCenter -> ControlCenter({ model.edit(it) }, cfg, active, open, closeAll, close)
         Overlay.Notices -> NoticeDrawer(cfg, active, open, close)
         Overlay.AppSwitcher -> AppSwitcher(model, layout, cfg, active, closeAll)

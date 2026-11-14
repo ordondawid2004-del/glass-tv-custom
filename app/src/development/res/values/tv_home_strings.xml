@@ -94,4 +94,11 @@
     <string name="tvh_evening">Abend</string>
     <string name="tvh_night">Nacht</string>
     <string name="tvh_automatic">Automatisch</string>
+    <string name="tvh_info_m31">M3.1 · Glass-Oberfläche für die getrennte Installation.</string>
+    <string name="tvh_wallpaper">Hintergrund: %1$s</string>
+    <string name="tvh_ember">Glut</string>
+    <string name="tvh_abyss">Tiefsee</string>
+    <string name="tvh_background_mode">Hintergrundstil: %1$s</string>
+    <string name="tvh_app_art">App-Grafik</string>
+    <string name="tvh_colors">Farben</string>
 </resources>

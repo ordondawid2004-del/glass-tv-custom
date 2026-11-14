@@ -61,11 +61,7 @@ fun GlassBox(
 ) {
     val palette = LocalPalette.current
     val style = if (overlay) GlassStyle.overlay(palette.light) else GlassStyle.panel(palette.light)
-    val material = if (dev.glasslauncher.system.RuntimeSafety.isolated) {
-        modifier.background(if (palette.light) Color(0xFFF1F3F6) else Color(0xFF202933), shape)
-            .border(1.dp, palette.primary.copy(alpha = 0.16f), shape)
-    } else modifier.glass(LocalBackdrop.current, shape, style)
-    Box(material, content = content)
+    Box(modifier.glass(LocalBackdrop.current, shape, style), content = content)
 }
 
 /**

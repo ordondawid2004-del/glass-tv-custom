@@ -210,7 +210,6 @@ private object NoAutoScroll : BringIntoViewSpec {
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun HomeScreen(model: HomeModel, homePresses: Flow<HomeRequest>) {
-    if (RuntimeSafety.isolated) { PremiumHome(model, homePresses); return }
     val context = LocalContext.current
     val graph = context.app
     val view = LocalView.current
@@ -286,7 +285,9 @@ fun HomeScreen(model: HomeModel, homePresses: Flow<HomeRequest>) {
     // P257b: while focus rests on an app's hero, its tray neighbours' hero art is written to the disk cache (rendering
     // one took ~565 ms of a cold app-hero swap on the stick). Only after NEIGHBOUR_HEROES_MS with no input, so it never
     // competes with a move; nothing is kept in memory, each bitmap is dropped once it is on disk.
-    LaunchedEffect(heroApp) {
+    LaunchedEffect(heroApp, if (RuntimeSafety.isolated) cfg.background else null) {
+        // No hero prefetch while the isolated app shows a colour wallpaper.
+        if (RuntimeSafety.isolated && cfg.background != BackgroundMode.Featured) return@LaunchedEffect
         val pkg = heroApp ?: return@LaunchedEffect
         val i = layout.dock.indexOfFirst { it.packageName == pkg }.takeIf { it >= 0 } ?: return@LaunchedEffect
         for (n in listOfNotNull(layout.dock.getOrNull(i + 1), layout.dock.getOrNull(i - 1))) {
@@ -517,7 +518,7 @@ fun HomeScreen(model: HomeModel, homePresses: Flow<HomeRequest>) {
             val inMemory = appHeroes[key] != null
             val baked = appHeroes[key] ?: run {
                 // The app's logo art full screen: Amazon's Fire TV icon, else its own banner (or icon) drawn sharp.
-                val art = dev.glasslauncher.apps.AppArt.url(context, appHeroPkg)
+                val art = (if (RuntimeSafety.isolated) null else dev.glasslauncher.apps.AppArt.url(context, appHeroPkg))
                     ?.let { runCatching { graph.wallpapers.heroFromUrl(it, light = !dark) }.getOrNull() }
                     ?: appHeroBackdrop(graph, layout, appHeroPkg, dark)
                 artApps[appHeroPkg] = art != null
@@ -1395,7 +1396,13 @@ fun HomeScreen(model: HomeModel, homePresses: Flow<HomeRequest>) {
                 fade = { if (ControlCenterWindow.pillCovered) 0f else (1f - backdrop.wallpaperBlur.value) * reveal.value },
             )
 
-            moving?.let { MoveBanner(it, layout, Modifier.align(Alignment.BottomCenter)) }
+            moving?.let { MoveBanner(it, layout, if (RuntimeSafety.isolated)
+                Modifier.align(Alignment.TopCenter).padding(top = 88.dp)
+            else Modifier.align(Alignment.BottomCenter)) }
+            if (RuntimeSafety.isolated && layout.loaded && layout.dock.isEmpty() && layout.grid.isEmpty() && overlays.isEmpty()) {
+                Text(stringResource(R.string.tvh_no_apps), style = Type.heading, color = palette.primary,
+                    modifier = Modifier.align(Alignment.Center).testTag("empty-apps"))
+            }
 
             // The return from Settings' edit is over once Control Center has left.
             LaunchedEffect(exiting.none { it is Overlay.ControlCenter }) { if (exiting.none { it is Overlay.ControlCenter }) CcEditEntry.returning = false }

@@ -96,7 +96,7 @@ class TileArt(context: Context, private val iconPacks: IconPacks, private val di
     }
 
     private fun heroFile(app: AppEntry, w: Int, h: Int): File {
-        val dir = File(contextCacheDir, "heroes-v2").apply { mkdirs() }
+        val dir = File(contextCacheDir, if (dev.glasslauncher.system.RuntimeSafety.isolated) "heroes-installed-v3" else "heroes-v2").apply { mkdirs() }
         // WebP at q90 (P264): a 720p PNG took ~57 ms to decode on the stick, this ~30; the hero sits under glass and scrims anyway.
         File(contextCacheDir, "heroes-v1").takeIf { it.exists() }?.deleteRecursively()
         return File(dir, "${app.packageName}-${app.updated}-${w}x$h.webp")
@@ -113,9 +113,12 @@ class TileArt(context: Context, private val iconPacks: IconPacks, private val di
 
     fun heroArt(app: AppEntry, w: Int = 1280, h: Int = 720): Bitmap? {
         // The logo art at a sharp size and its own aspect (vector banners crisp), then laid out tvOS's way.
-        val banner = hiResBanner(app) ?: runCatching { pm.getActivityBanner(app.component) }.getOrNull()
-            ?: runCatching { pm.getApplicationBanner(app.packageName) }.getOrNull()
-        val d = banner ?: hiResIcon(app) ?: runCatching { pm.getActivityIcon(app.component) }.getOrNull() ?: return null
+        val d = if (dev.glasslauncher.system.RuntimeSafety.isolated) installedArtwork(app).first ?: return null
+        else {
+            val banner = hiResBanner(app) ?: runCatching { pm.getActivityBanner(app.component) }.getOrNull()
+                ?: runCatching { pm.getApplicationBanner(app.packageName) }.getOrNull()
+            banner ?: hiResIcon(app) ?: runCatching { pm.getActivityIcon(app.component) }.getOrNull() ?: return null
+        }
         // A raster banner or icon (Nuvio's is a 320x180 PNG) has no sharper version: it is laid out on a full 1080p
         // hero at no more than its own pixels (P108), so the screen never enlarges it either. The intrinsic size of a
         // density-scaled drawable is not its pixels, so the bitmap's own size is used.

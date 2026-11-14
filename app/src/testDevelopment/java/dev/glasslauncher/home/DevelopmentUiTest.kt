@@ -1,6 +1,7 @@
 package dev.glasslauncher.home
 
 import android.view.KeyEvent
+import androidx.activity.compose.setContent
 import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.test.*
 import androidx.compose.ui.semantics.SemanticsProperties
@@ -77,6 +78,14 @@ class DevelopmentUiTest {
         compose.settle()
     }
 
+    private fun openSearch() {
+        // Glass deliberately enters its chrome group at the clock. Exercise the real Left key to search.
+        compose.onNodeWithTag("status-pill").performSemanticsAction(SemanticsActions.RequestFocus)
+        compose.waitForIdle(); compose.press(Button.Left)
+        compose.onNodeWithTag("status-search").assertIsFocused()
+        compose.press(Button.Select); compose.settle()
+    }
+
     private fun clickLabel(label: String) = compose.onNodeWithContentDescription(label).activate()
 
     private fun assertTextFits(label: String) {
@@ -105,59 +114,24 @@ class DevelopmentUiTest {
         java.io.File(directory, "$name.png").outputStream().use { bitmap.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it) }
     }
 
-    private fun neutralArtwork(labels: Map<String, String> = emptyMap()) {
-        val pm = shadowOf(app.packageManager)
-        val names = listOf("Kino", "Mediathek", "Serien", "Musik", "Bibliothek", "Sammlung", "Filme",
-            "Konzerte", "Podcasts", "Live", "Player", "Optionen", "Werkzeuge", "Dateien")
-        TvHarness.apps.keys.forEachIndexed { index, pkg ->
-            val component = android.content.ComponentName(pkg, "$pkg.Main")
-            val info = app.packageManager.getActivityInfo(component, 0)
-            info.nonLocalizedLabel = labels[pkg] ?: names[index]
-            info.applicationInfo.nonLocalizedLabel = labels[pkg] ?: names[index]
-            pm.addOrUpdateActivity(info)
-            pm.addIntentFilterForActivity(component, android.content.IntentFilter(android.content.Intent.ACTION_MAIN).apply {
-                addCategory(android.content.Intent.CATEGORY_LEANBACK_LAUNCHER)
-            })
-            val bitmap = android.graphics.Bitmap.createBitmap(320, 180, android.graphics.Bitmap.Config.ARGB_8888)
-            val canvas = android.graphics.Canvas(bitmap)
-            val paint = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG)
-            paint.shader = android.graphics.LinearGradient(0f, 0f, 320f, 180f,
-                android.graphics.Color.HSVToColor(floatArrayOf(index * 25f + 180f, 0.40f, 0.48f)),
-                android.graphics.Color.HSVToColor(floatArrayOf(index * 25f + 210f, 0.65f, 0.21f)), android.graphics.Shader.TileMode.CLAMP)
-            canvas.drawRect(0f, 0f, 320f, 180f, paint)
-            paint.shader = null; paint.color = android.graphics.Color.rgb(219, 232, 243)
-            paint.style = android.graphics.Paint.Style.STROKE; paint.strokeWidth = 3f
-            canvas.drawRoundRect(132f, 38f, 188f, 78f, 10f, 10f, paint)
-            canvas.drawLine(148f, 86f, 172f, 86f, paint)
-            paint.style = android.graphics.Paint.Style.FILL; paint.textAlign = android.graphics.Paint.Align.CENTER
-            paint.typeface = android.graphics.Typeface.create("sans-serif-medium", 0); paint.textSize = 22f
-            canvas.drawText(names[index], 160f, 132f, paint)
-            pm.addDrawableResolution(pkg, info.banner, android.graphics.drawable.BitmapDrawable(app.resources, bitmap))
-        }
-    }
+    private fun neutralArtwork(labels: Map<String, String> = emptyMap()) = GlassReviewFixture.install(app, labels)
 
     private fun assertDockBounds() {
-        val dock = compose.onNodeWithTag("premium-dock").fetchSemanticsNode().boundsInRoot
-        val clock = compose.onNodeWithTag("home-clock").fetchSemanticsNode().boundsInRoot
-        assertTrue("Clock does not collide with dock", clock.bottom < dock.top)
-        val toolbar = compose.onNodeWithTag("premium-search").fetchSemanticsNode().boundsInRoot
-        assertTrue("Clock clears toolbar", clock.top >= toolbar.bottom)
+        val tray = compose.onNodeWithTag("tray").fetchSemanticsNode().boundsInRoot
         val root = compose.onRoot().fetchSemanticsNode().boundsInRoot
-        assertTrue(dock.bottom < root.bottom)
-        compose.onAllNodes(SemanticsMatcher("app tile") {
-            it.config.getOrNull(SemanticsProperties.TestTag)?.startsWith("app:") == true
-        }, useUnmergedTree = true).fetchSemanticsNodes().forEach { tile ->
-            val box = tile.boundsInRoot
-            val dx = box.width * 0.04f; val dy = box.height * 0.04f
-            assertTrue("Focus scale stays inside dock: tile=$box dock=$dock", box.left - dx >= dock.left && box.right + dx <= dock.right &&
-                box.top - dy >= dock.top && box.bottom + dy <= dock.bottom)
-        }
+        assertTrue("Glass tray stays on screen: $tray / $root", tray.top >= root.top && tray.bottom <= root.bottom)
+        val dock = compose.onNodeWithTag("dock").fetchSemanticsNode().boundsInRoot
+        assertTrue(dock.top >= tray.top && dock.bottom <= tray.bottom)
+        compose.onNodeWithTag("status-search").assertExists()
+        compose.onNodeWithTag("premium-dock").assertDoesNotExist()
+        compose.onNodeWithTag("home-clock").assertDoesNotExist()
+        compose.onNodeWithTag("all-apps-grid").assertDoesNotExist()
     }
 
     @Test fun remoteSettingsKeyOpensOnlyPrivateDevelopmentSettings() = home { scenario ->
         settings(scenario)
-        compose.onNodeWithText("Einstellungen").assertExists()
-        compose.onNodeWithText("M3 · Development-Version für die getrennte Installation.").assertDoesNotExist()
+        compose.onAllNodesWithText("Einstellungen").onLast().assertIsDisplayed()
+        compose.onNodeWithText("M3.1 · Glass-Oberfläche für die getrennte Installation.").assertDoesNotExist()
         compose.onNodeWithText("Darstellung: Dunkel").assertExists()
         compose.onNodeWithText("Uninstall").assertDoesNotExist()
         compose.onNodeWithText("AirPlay").assertDoesNotExist()
@@ -166,7 +140,7 @@ class DevelopmentUiTest {
     }
 
     @Test fun germanHomeAndContextMenuEvenOnEnglishSystem() = home {
-        compose.onNodeWithTag("home-clock").assertExists()
+        compose.onNodeWithTag("home").assertExists()
         compose.onNodeWithText("Deine Apps. Dein Zuhause.").assertDoesNotExist()
         compose.onNodeWithText("09:41").assertExists()
         capture("startseite-dunkel")
@@ -181,7 +155,7 @@ class DevelopmentUiTest {
         assertTextFits("Verschieben nach …")
         capture("app-menue")
         clickLabel("Startseite bearbeiten")
-        compose.onNodeWithTag("move-help").assertExists()
+        compose.onNodeWithTag("move-banner").assertExists()
         capture("apps-sortieren")
         back()
     }
@@ -230,7 +204,7 @@ class DevelopmentUiTest {
         assertNull("Exactly one activity launch", shadowOf(app).nextStartedActivity)
         scenario.moveToState(Lifecycle.State.CREATED); scenario.moveToState(Lifecycle.State.RESUMED)
         compose.settle()
-        compose.onNodeWithTag("home-clock").assertExists()
+        compose.onNodeWithTag("home").assertExists()
         assertNull(shadowOf(app).nextStartedActivity)
     }
 
@@ -244,8 +218,8 @@ class DevelopmentUiTest {
         compose.waitUntil { config.reduceTransparency }
         compose.onNodeWithTag("development-text-size").activate()
         compose.waitUntil { config.textScale > 1f }
-        compose.onNodeWithTag("development-scene").activate()
-        compose.waitUntil { config.homeScene == "morning" }
+        compose.onNodeWithTag("development-wallpaper").activate()
+        compose.waitUntil { config.wallpaperLight.value == "mist" }
         compose.settle()
         compose.onNodeWithText("Darstellung: Hell").assertExists()
         compose.onNodeWithText("Animationen: Reduziert").assertExists()
@@ -267,12 +241,12 @@ class DevelopmentUiTest {
         assertEquals(1, config.folders.single().apps.size)
     }
 
-    @Test fun folderRemovalOpensOnCancelAndBackKeepsItsApps() = home({ it.copy(textScale = 1.15f, folders = listOf(Folder("test", "Mediathek", listOf("org.jellyfin.androidtv")))) }) {
-        compose.onNodeWithTag("all-apps").activate()
+    @Test fun folderRemovalOpensOnCancelAndBackKeepsItsApps() = home({ it.copy(textScale = 1.15f, folders = listOf(Folder("test", "Beispielordner", listOf("org.jellyfin.androidtv")))) }) {
+        compose.press(Button.Down); compose.settle()
         compose.focusTag("folder:test"); compose.press(Button.Menu); compose.settle()
         compose.onNodeWithText("Umbenennen").assertExists()
         clickLabel("Ordner entfernen"); compose.settle()
-        compose.onNodeWithText("„Mediathek“ entfernen?").assertExists()
+        compose.onNodeWithText("„Beispielordner“ entfernen?").assertExists()
         compose.onNodeWithText("Abbrechen").assertExists()
         assertTextFits("Ordner entfernen")
         assertTextFits("Abbrechen")
@@ -282,8 +256,8 @@ class DevelopmentUiTest {
         assertTrue(config.folders.single().apps.contains("org.jellyfin.androidtv"))
     }
 
-    @Test fun folderCanOpenAndRenameDialogBackReturnsFocus() = home({ it.copy(folders = listOf(Folder("test", "Mediathek", listOf("org.jellyfin.androidtv")))) }) {
-        compose.onNodeWithTag("all-apps").activate()
+    @Test fun folderCanOpenAndRenameDialogBackReturnsFocus() = home({ it.copy(folders = listOf(Folder("test", "Beispielordner", listOf("org.jellyfin.androidtv")))) }) {
+        compose.press(Button.Down); compose.settle()
         compose.focusTag("folder:test"); compose.press(Button.Select); compose.settle()
         compose.onNodeWithTag("folder-title").activate(); compose.settle()
         compose.onNodeWithText("Ordner umbenennen").assertExists()
@@ -314,7 +288,7 @@ class DevelopmentUiTest {
     }
 
     @Test fun searchShowsOnlyVisibleInstalledAppsAndBackReturnsHome() = home({ it.copy(hidden = setOf("com.netflix.ninja")) }) {
-        compose.onNodeWithTag("premium-search").activate(); compose.settle()
+        openSearch(); compose.settle()
         capture("app-suche")
         compose.onNodeWithText("Installierte Apps suchen").assertExists()
         compose.onNodeWithTag("search-app:com.netflix.ninja").assertDoesNotExist()
@@ -329,7 +303,7 @@ class DevelopmentUiTest {
         clickLabel("Suche leeren")
         compose.onNodeWithTag("search-app:com.amazon.firetv.youtube").assertExists()
         back()
-        compose.onNodeWithTag("home-clock").assertExists()
+        compose.onNodeWithTag("home").assertExists()
     }
 
     @Test fun backFromHomeFinishesOnlyThisActivity() = home { scenario ->
@@ -395,54 +369,52 @@ class DevelopmentUiTest {
         assertNull(SceneImages.decode { java.io.ByteArrayInputStream(byteArrayOf(1, 2, 3)) to 1 })
     }
 
-    @Test fun morningHomeHasOneCompleteDockAndNoDevelopmentChrome() = home({ it.copy(homeScene = "morning") }) {
-        compose.waitUntil { compose.onAllNodesWithTag("scene:morning").fetchSemanticsNodes().isNotEmpty() }
+    @Test fun developmentUsesGlassArchitectureEvenWithSavedPremiumScene() = home({ it.copy(homeScene = "morning") }) {
         assertDockBounds()
+        compose.onNodeWithTag("scene:morning").assertDoesNotExist()
         compose.onNodeWithText("M2 · ENTWICKLUNGSVORSCHAU").assertDoesNotExist()
         compose.onNodeWithText("Version 0.3.0-m1-dev").assertDoesNotExist()
-        assertEquals(6, compose.onAllNodes(SemanticsMatcher("tile") {
-            it.config.getOrNull(SemanticsProperties.TestTag)?.startsWith("app:") == true
-        }, useUnmergedTree = true).fetchSemanticsNodes().size)
-        capture("startseite-morgen")
+        capture("C-glass-restored-dark")
     }
 
-    @Test fun eveningHomeRendersWithoutClockOrDockCollisions() = home({ it.copy(homeScene = "evening") }) {
-        compose.waitUntil { compose.onAllNodesWithTag("scene:evening").fetchSemanticsNodes().isNotEmpty() }
-        assertDockBounds(); capture("startseite-abend")
+    @Test fun glassAppHeroUsesInstalledBanner() = home({ it.copy(background = dev.glasslauncher.data.BackgroundMode.Featured) }) {
+        val selected = compose.focused()!!.removePrefix("app:")
+        compose.waitUntil(10_000) { compose.onAllNodesWithTag("top-shelf-app-hero:$selected").fetchSemanticsNodes().isNotEmpty() }
+        compose.onNodeWithTag("app-art:$selected").assertExists()
+        assertDockBounds()
     }
 
-    @Test fun nightHomeRendersWithoutClockOrDockCollisions() = home({ it.copy(homeScene = "night") }) {
-        compose.waitUntil { compose.onAllNodesWithTag("scene:night").fetchSemanticsNodes().isNotEmpty() }
-        assertDockBounds(); capture("startseite-nacht")
+    @Test fun savedNightSceneDoesNotReplaceGlassBackdrop() = home({ it.copy(homeScene = "night") }) {
+        assertDockBounds(); compose.onNodeWithTag("scene:night").assertDoesNotExist()
+        capture("C-glass-restored-legacy-config")
     }
 
-    @Test fun lightHomeAndMenusHaveReadableSeparateSurfaces() = home({ it.copy(theme = ThemeMode.Light, homeScene = "morning") }) {
-        assertDockBounds(); capture("startseite-hell")
+    @Test fun lightHomeAndMenusHaveReadableGlassSurfaces() = home({ it.copy(theme = ThemeMode.Light) }) {
+        assertDockBounds(); capture("C-glass-restored-light")
         compose.press(Button.Menu); compose.settle(); capture("app-menue-hell")
         assertTextFits("Startseite bearbeiten")
-        compose.onNodeWithTag("premium-dock").assertDoesNotExist()
-        back(); compose.onNodeWithTag("premium-search").activate()
-        compose.onNodeWithTag("home-clock").assertDoesNotExist()
+        back(); openSearch()
+        compose.onNodeWithText("Installierte Apps suchen").assertExists()
         capture("suche-hell")
     }
 
-    @Test fun allAppsAreReachableAndBackRestoresDockAction() = home {
-        compose.onNodeWithTag("all-apps").activate()
-        compose.onNodeWithTag("all-apps-grid").assertExists()
-        compose.press(Button.Right, Button.Down); assertNotNull(compose.focused())
-        capture("alle-apps")
-        back(); compose.onNodeWithTag("premium-dock").assertExists()
-        assertEquals("all-apps", compose.focused())
+    @Test fun originalGridRowsAreReachableAndBackRestoresDock() = home {
+        val first = compose.focused()
+        compose.press(Button.Down); compose.settle()
+        assertNotEquals(first, compose.focused())
+        assertNotNull(compose.focused())
+        capture("apps-raster")
+        back(); assertEquals(first, compose.focused())
+        assertDockBounds()
     }
 
-    @Test fun scenePreviewsAndAutomaticChoicePersist() = home { scenario ->
+    @Test fun settingsExposeWorkingGlassWallpaperAndClockInsteadOfScenes() = home { scenario ->
         settings(scenario)
-        compose.onNodeWithTag("choose-scene:night").activate()
-        compose.waitUntil { config.homeScene == "night" }
-        compose.onNodeWithTag("scene-preview").assertExists()
-        capture("szenenwahl")
-        compose.onNodeWithTag("development-scene").activate()
-        compose.waitUntil { config.homeScene == "auto" }
+        compose.onNodeWithTag("development-scene").assertDoesNotExist()
+        compose.onNodeWithTag("scene-preview").assertDoesNotExist()
+        compose.onNodeWithTag("development-wallpaper").activate()
+        compose.waitUntil { config.wallpaperDark.value == "ember" }
+        capture("glass-einstellungen")
         compose.onNodeWithTag("development-clock").activate()
         compose.waitUntil { !config.clock24h }
         back(); compose.onNodeWithText("9:41 AM").assertExists()
@@ -451,29 +423,28 @@ class DevelopmentUiTest {
     @Test fun infoIsOnlyShownAfterOpeningInfo() = home { scenario ->
         settings(scenario)
         compose.onNodeWithTag("development-info").activate()
-        compose.onNodeWithText("M3 · Development-Version für die getrennte Installation.").assertExists()
+        compose.onNodeWithText("M3.1 · Glass-Oberfläche für die getrennte Installation.").assertExists()
         back(); compose.onNodeWithTag("development-theme").assertExists()
     }
 
-    @Test fun emptyLightHomeAndAllAppsRemainNavigable() = home({ it.copy(theme = ThemeMode.Light, hidden = TvHarness.apps.keys) }) {
+    @Test fun emptyLightHomeAndSettingsRemainNavigable() = home({ it.copy(theme = ThemeMode.Light, hidden = TvHarness.apps.keys) }) { scenario ->
         compose.onNodeWithText("Keine Apps sichtbar").assertExists()
         capture("leerzustand-hell")
-        compose.onNodeWithTag("all-apps").activate()
-        compose.onNodeWithContentDescription("Zurück").activate()
-        compose.onNodeWithTag("premium-dock").assertExists()
+        settings(scenario); compose.onNodeWithTag("development-theme").assertExists()
+        back(); compose.onNodeWithTag("status-search").assertExists()
     }
 
     @Test fun moveHelpIsOutsideDockAndActuallyReorders() = home {
         val first = compose.focused()!!
         compose.press(Button.Menu); compose.settle(); clickLabel("Startseite bearbeiten")
         val before = config.dock
-        val help = compose.onNodeWithTag("move-help").fetchSemanticsNode().boundsInRoot
-        val dock = compose.onNodeWithTag("premium-dock").fetchSemanticsNode().boundsInRoot
-        assertTrue(help.bottom <= dock.top)
+        val help = compose.onNodeWithTag("move-banner").fetchSemanticsNode().boundsInRoot
+        val dock = compose.onNodeWithTag("tray").fetchSemanticsNode().boundsInRoot
+        assertTrue("Hints above tray: $help / $dock", help.bottom <= dock.top)
         compose.press(Button.Right, Button.Select); compose.settle()
         compose.waitUntil { config.dock != before }
         assertEquals(first, compose.focused())
-        compose.onNodeWithTag("move-help").assertDoesNotExist()
+        compose.onNodeWithTag("move-banner").assertDoesNotExist()
     }
 
     @Config(qualifiers = "en-rUS-w640dp-h360dp-land-television-xhdpi")
@@ -485,7 +456,7 @@ class DevelopmentUiTest {
     @Test fun installedBannerPrecedesBuiltinArtAndIcon() {
         TvHarness.setUp(featured = false); neutralArtwork()
         val tile = dev.glasslauncher.apps.TileArt(app, dev.glasslauncher.apps.IconPacks(app), null)
-        val entry = dev.glasslauncher.apps.AppEntry("com.netflix.ninja", "Kino", android.content.ComponentName("com.netflix.ninja", "com.netflix.ninja.Main"))
+        val entry = dev.glasslauncher.apps.AppEntry("com.netflix.ninja", "Beispiel-App 01", android.content.ComponentName("com.netflix.ninja", "com.netflix.ninja.Main"))
         assertEquals("banner", tile.installedArtwork(entry).second)
         val loaded = kotlinx.coroutines.runBlocking { tile.loadTile(dev.glasslauncher.apps.TileSpec(entry, null, null)) }
         val pixels = loaded.image.asAndroidBitmap().copy(android.graphics.Bitmap.Config.ARGB_8888, false)
@@ -513,6 +484,7 @@ class DevelopmentUiTest {
         val entry = dev.glasslauncher.apps.AppEntry("missing.fixture", "Fehlendes Bild", android.content.ComponentName("missing.fixture", "Main"))
         val tile = dev.glasslauncher.apps.TileArt(app, dev.glasslauncher.apps.IconPacks(app), null)
         assertEquals("fallback", tile.installedArtwork(entry).second)
+        assertNull("No generic Android icon as app hero", tile.heroArt(entry))
         val spec = dev.glasslauncher.apps.TileSpec(entry, null, null)
         kotlinx.coroutines.runBlocking {
             val first = tile.loadTile(spec)
@@ -523,8 +495,8 @@ class DevelopmentUiTest {
     }
 
     @Test fun lightFolderAndConfirmationKeepGermanTextReadable() = home({ it.copy(theme = ThemeMode.Light,
-        folders = listOf(Folder("test", "Mediathek", listOf("org.jellyfin.androidtv")))) }) {
-        compose.onNodeWithTag("all-apps").activate()
+        folders = listOf(Folder("test", "Beispielordner", listOf("org.jellyfin.androidtv")))) }) {
+        compose.press(Button.Down); compose.settle()
         compose.focusTag("folder:test"); compose.press(Button.Select); compose.settle()
         capture("ordner-hell"); compose.onNodeWithTag("folder-panel").assertExists()
         back(); compose.focusTag("folder:test"); compose.press(Button.Menu); compose.settle()
@@ -538,7 +510,7 @@ class DevelopmentUiTest {
         labelOverrides = mapOf("com.netflix.ninja" to "Eine besonders lange Beispiel-App für Filme, Serien und persönliche Favoriten")) {
         compose.onNodeWithTag("app:com.netflix.ninja").assertContentDescriptionEquals("Eine besonders lange Beispiel-App für Filme, Serien und persönliche Favoriten")
         assertDockBounds(); capture("startseite-langer-appname")
-        compose.onNodeWithTag("all-apps").activate()
+        compose.press(Button.Down); compose.settle()
         compose.focusTag("folder:long"); compose.press(Button.Menu); compose.settle()
         assertTextFits("Umbenennen"); assertTextFits("Ordner entfernen")
         capture("langer-name-menue")
@@ -546,21 +518,30 @@ class DevelopmentUiTest {
     }
 
     @Test fun textInputUsesItsOwnPanelAndBackPreservesSearch() = home {
-        compose.onNodeWithTag("premium-search").activate()
+        openSearch()
         compose.onNodeWithTag("development-search-query").activate()
         clickLabel("Leer, Bearbeiten")
-        compose.onNodeWithTag("text-input").performTextInput("Kino")
-        compose.onNodeWithTag("premium-dock").assertDoesNotExist()
-        compose.onNodeWithTag("home-clock").assertDoesNotExist()
+        compose.onNodeWithTag("text-input").performTextInput("Beispiel-App 01")
+        compose.onNodeWithTag("text-input").assertIsFocused()
         capture("suche-texteingabe")
         compose.onNodeWithTag("text-input").performImeAction(); compose.settle()
         compose.onNodeWithTag("search-app:com.netflix.ninja").assertExists()
-        back(); assertEquals("premium-search", compose.focused())
+        back(); assertTrue("Glass returns to the previous app", compose.focused().orEmpty().startsWith("app:"))
     }
 
-    @Test fun sceneThumbnailsHaveUnclippedGermanLabels() = home { scenario ->
+    @Test fun glassSettingsLabelsFitAndHeroModeWorks() = home { scenario ->
         settings(scenario)
-        for (name in listOf("Morgen", "Abend", "Nacht")) assertTextFits(name)
+        listOf("Hintergrundstil: Farben", "Hintergrund: Polarlicht", "Uhr: 24 Stunden").forEach(::assertTextFits)
+        compose.onNodeWithTag("development-background").activate()
+        compose.waitUntil { config.background == dev.glasslauncher.data.BackgroundMode.Featured }
+        back()
+        val selected = compose.focused()!!.removePrefix("app:")
+        compose.waitUntil(10_000) { compose.onAllNodesWithTag("app-art:$selected").fetchSemanticsNodes().isNotEmpty() }
+        capture("app-hero")
+        settings(scenario)
+        compose.onNodeWithTag("development-wallpaper").activate()
+        compose.waitUntil { config.background == dev.glasslauncher.data.BackgroundMode.Wallpaper }
+        back(); compose.onNodeWithTag("app-art:$selected").assertDoesNotExist()
     }
 
     @Test fun longOkOpensContextMenuWithoutLaunchingApp() = home { scenario ->
@@ -584,31 +565,91 @@ class DevelopmentUiTest {
         assertEquals("night", json.decodeFromString(dev.glasslauncher.data.LauncherConfig.serializer(), encoded).homeScene)
     }
 
-    @Test fun clockAndSceneRefreshOnResume() = home({ it.copy(homeScene = "morning") }) { scenario ->
-        compose.waitUntil { compose.onAllNodesWithTag("scene:morning").fetchSemanticsNodes().isNotEmpty() }
+    @Test fun glassClockRefreshesOnResume() = home { scenario ->
         scenario.moveToState(Lifecycle.State.STARTED)
-        // Paused activities are deliberately absent from ComposeTestRule's active-root registry.
-        // Check the actual lifecycle here, then rendered scene/time after resume; no fake GC claim.
         assertEquals(Lifecycle.State.STARTED, scenario.state)
         dev.glasslauncher.widgets.WallClock.now = { java.time.Instant.parse("2026-10-08T14:22:00Z").toEpochMilli() }
         scenario.moveToState(Lifecycle.State.RESUMED); compose.settle()
+        // StatusPill reads the shared minute clock; advancing virtual time reaches its next tick.
+        compose.mainClock.advanceTimeBy(60_000); compose.waitForIdle()
         compose.onNodeWithText("14:22").assertExists()
-        compose.onNodeWithText("Donnerstag, 8. Oktober").assertExists()
-        compose.waitUntil { compose.onAllNodesWithTag("scene:morning").fetchSemanticsNodes().isNotEmpty() }
+        compose.onNodeWithTag("scene:morning").assertDoesNotExist()
     }
 
     @Config(qualifiers = "en-rUS-w960dp-h240dp-land-television-xhdpi")
     @Test fun textEntryRemainsUsableWithKeyboardSizedWindowReduction() = home {
         // Simulates the visible height after window resize, not a rendered system keyboard.
-        compose.onNodeWithTag("premium-search").activate()
+        openSearch()
         compose.onNodeWithTag("development-search-query").activate()
         clickLabel("Leer, Bearbeiten")
         val field = compose.onNodeWithTag("text-input").fetchSemanticsNode().boundsInRoot
         val root = compose.onRoot().fetchSemanticsNode().boundsInRoot
         assertTrue(field.top >= root.top && field.bottom <= root.bottom)
-        compose.onNodeWithTag("text-input").performTextInput("Kino")
+        compose.onNodeWithTag("text-input").performTextInput("Beispiel-App 01")
         compose.onNodeWithTag("text-input").performImeAction(); compose.settle()
         compose.onNodeWithTag("search-app:com.netflix.ninja").assertExists()
-        back(); compose.onNodeWithTag("premium-search").assertIsFocused()
+        back(); assertTrue(compose.focused().orEmpty().startsWith("app:"))
     }
+    @Test fun historicalPremiumHomeComparisonOnly() = home { scenario ->
+        scenario.onActivity { activity ->
+            val model = androidx.lifecycle.ViewModelProvider(activity)[HomeModel::class.java]
+            activity.setContent { PremiumHome(model, kotlinx.coroutines.flow.emptyFlow()) }
+        }
+        compose.settle()
+        compose.onNodeWithTag("premium-dock").assertExists()
+        compose.onNodeWithTag("home-clock").assertExists()
+        capture("B-m3-premium-home")
+    }
+
+    @Test fun nonMediaLauncherAppsAreDynamicallyDiscoveredAndSearchable() {
+        val pkg = "example.fixture.vpn" // absent from every production default list
+        val pm = shadowOf(app.packageManager)
+        val ai = android.content.pm.ApplicationInfo().apply { packageName = pkg; nonLocalizedLabel = "Beispiel-VPN" }
+        pm.installPackage(android.content.pm.PackageInfo().apply { packageName = pkg; applicationInfo = ai })
+        val component = android.content.ComponentName(pkg, "$pkg.Main")
+        pm.addOrUpdateActivity(android.content.pm.ActivityInfo().apply {
+            packageName = pkg; name = component.className; applicationInfo = ai; nonLocalizedLabel = "Beispiel-VPN"; exported = true
+        })
+        pm.addIntentFilterForActivity(component, android.content.IntentFilter(android.content.Intent.ACTION_MAIN).apply {
+            addCategory(android.content.Intent.CATEGORY_LAUNCHER)
+        })
+        home {
+            openSearch()
+            compose.onNodeWithTag("search-app:$pkg").assertExists()
+            compose.onNodeWithTag("search-app:$pkg").assertContentDescriptionEquals("Beispiel-VPN")
+            compose.onNodeWithTag("search-app:$pkg").activate()
+            compose.waitUntil(10_000) { shadowOf(app).peekNextStartedActivity() != null }
+            assertEquals(pkg, shadowOf(app).nextStartedActivity.component?.packageName)
+        }
+    }
+
+    @Test fun longOkOpensSafeAppMenuAndBackRestoresFocus() = home { scenario ->
+        val focused = compose.focused()
+        scenario.onActivity {
+            it.dispatchKeyEvent(KeyEvent(0, 0, KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_DPAD_CENTER, 0))
+            it.dispatchKeyEvent(KeyEvent(0, 700, KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_DPAD_CENTER, 1, 0, -1, 0, KeyEvent.FLAG_LONG_PRESS))
+            it.dispatchKeyEvent(KeyEvent(0, 800, KeyEvent.ACTION_UP, KeyEvent.KEYCODE_DPAD_CENTER, 0))
+        }
+        compose.settle(); compose.onNodeWithText("Ausblenden").assertExists()
+        back(); assertEquals(focused, compose.focused())
+        assertNull(shadowOf(app).nextStartedActivity)
+    }
+
+    @Test fun blockedHomeRequestsCannotOpenSystemPanels() = home { scenario ->
+        val requests = kotlinx.coroutines.flow.MutableSharedFlow<HomeRequest>(extraBufferCapacity = 10)
+        scenario.onActivity { activity ->
+            val model = androidx.lifecycle.ViewModelProvider(activity)[HomeModel::class.java]
+            activity.setContent { HomeScreen(model, requests) }
+        }
+        compose.settle()
+        assertEquals(1, requests.subscriptionCount.value)
+        listOf(HomeRequest.AppSwitcher, HomeRequest.TvSettings, HomeRequest.Remotes, HomeRequest.Downloads).forEach { request ->
+            assertTrue(requests.tryEmit(request)); compose.settle()
+            compose.onNodeWithTag("home").assertExists()
+            compose.onNodeWithText("Uninstall").assertDoesNotExist()
+            listOf("app-switcher", "tv-settings", "remotes", "downloads").forEach { compose.onNodeWithTag(it).assertDoesNotExist() }
+        }
+        assertNull(shadowOf(app).nextStartedActivity)
+    }
+
 }
