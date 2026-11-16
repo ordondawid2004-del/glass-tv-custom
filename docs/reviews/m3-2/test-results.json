@@ -1,0 +1,455 @@
+{
+  "schema": "tvhome.review/1",
+  "source_commit": "16a6587c4541d8569ac9ab7b741d4dfd62998d62",
+  "historical": {
+    "test_date": "2026-11-15",
+    "apk_checks_date": "2026-11-16",
+    "rerun_in_review_task": false,
+    "jvm": {
+      "tests": 216,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "jvm_command": "./gradlew :app:testDevelopmentDebugUnitTest --tests dev.glasslauncher.LayoutTest --tests dev.glasslauncher.apps.AppArtTest --tests dev.glasslauncher.apps.TileCacheTest --tests dev.glasslauncher.apps.TileVersionTest --tests dev.glasslauncher.data.ConfigStoreFullDiskTest --tests dev.glasslauncher.dream.ScreensaverTimeoutTest --tests dev.glasslauncher.featured.DiskFeedCacheTest --tests dev.glasslauncher.featured.YouTubeFeedTest --tests dev.glasslauncher.glass.BackdropSheetTest --tests dev.glasslauncher.glass.BlurBackendTest --tests dev.glasslauncher.home.DevelopmentUiTest --tests dev.glasslauncher.home.FolderRearrangeTest --tests dev.glasslauncher.home.HeroCacheTest --tests dev.glasslauncher.net.PublicHttpTest --tests dev.glasslauncher.search.CinemetaSearchTest --tests dev.glasslauncher.search.FuzzyMatchTest --tests dev.glasslauncher.search.SearchIndexTest --tests dev.glasslauncher.system.DevelopmentIsolationTest --tests dev.glasslauncher.system.KeysServicePolicyTest --tests dev.glasslauncher.system.KeysServiceTest --tests dev.glasslauncher.system.LaunchGateTest --tests dev.glasslauncher.system.LaunchNoticeTest :app:testOriginalDebugUnitTest --tests dev.glasslauncher.glass.BlurBackendTest --tests dev.glasslauncher.home.GlassReferenceTest --tests dev.glasslauncher.home.HeroCacheTest --tests dev.glasslauncher.home.MoveHintsTest --tests dev.glasslauncher.system.ApkInstallTest --tests dev.glasslauncher.system.RootProcessTest :app:lintDevelopmentDebug --offline --no-configuration-cache --console=plain",
+    "jvm_expected_methods": {
+      "Development": {
+        "dev.glasslauncher.LayoutTest": [
+          "dockAppsAreNotRepeatedInTheGrid",
+          "dockIsCappedAtSixAndSkipsMissingApps",
+          "fewerThanSixAppsAllGoInTheTray",
+          "foldersCollectTheirAppsAndEmptyFoldersVanish",
+          "hiddenAppsDisappearEverywhere",
+          "savedOrderComesFirstThenEverythingElse",
+          "trayFillFollowsTheGridOrderAndSkipsFolders",
+          "trayIsFilledToSixFromTheGrid",
+          "versionComparison"
+        ],
+        "dev.glasslauncher.apps.AppArtTest": [
+          "tilesWithoutAnIconAreSkipped",
+          "usesTheFireTvIconNotTheBackground"
+        ],
+        "dev.glasslauncher.data.ConfigStoreFullDiskTest": [
+          "aFailedWriteDoesNotThrowAndKeepsTheSavedConfig",
+          "privateAppearanceSettingsSurviveClosingAndReopeningTheActualStore"
+        ],
+        "dev.glasslauncher.dream.ScreensaverTimeoutTest": [
+          "anExplicitTimeoutIsHonouredEvenEightHours",
+          "neverMeansNoTimer",
+          "theFiveMinuteFloorOnlyAppliesToPositiveValues",
+          "unreadableFallsBackToTwentyMinutes"
+        ],
+        "dev.glasslauncher.featured.DiskFeedCacheTest": [
+          "aFileForAnotherKeyIsNotTakenForThisOne",
+          "sectionsSurviveTheDisk",
+          "severalFeedsSurviveNotOnlyTheLastOne",
+          "theLeastRecentlyUsedGoWhenTheDirectoryIsFull",
+          "theSingleFileOfTheOldVersionIsStillReadForItsKey"
+        ],
+        "dev.glasslauncher.featured.YouTubeFeedTest": [
+          "aChannelContributesAtMostTwelveNewest",
+          "channelIdsFromIdsAndUrls",
+          "channelsAloneMakeTheSourceUsable",
+          "configRoundTripsAndOldConfigsGetNoChannels",
+          "doctypeAndExternalEntitiesAreRejected",
+          "everyChannelFailingFails",
+          "focusedYouTubeAppShowsNothingUntilConfigured",
+          "malformedFeedGivesNothing",
+          "neitherChannelsNorKeyFailsWithoutNetwork",
+          "oneFailingChannelStillFillsTheRow",
+          "oversizeBodyCountsAsFailure",
+          "parsesEntries",
+          "twoChannelsMakeSections",
+          "usesFeedThumbnail"
+        ],
+        "dev.glasslauncher.net.PublicHttpTest": [
+          "aContentUriMustBelongToTheSessionsOwnApp",
+          "atMostThreeRedirects",
+          "everyHopMustBeHttpsAndPublic",
+          "httpsToAPublicNameIsAllowedPrivateOrCleartextIsNot",
+          "namesThatResolveToNonPublicAddressesAreRefused",
+          "privateNamesAndIpLiteralsAreRefusedBeforeDns",
+          "theClientRefusesPlainHttpEvenToAPublicNameOrLoopback"
+        ],
+        "dev.glasslauncher.search.CinemetaSearchTest": [
+          "aShowIsATvShow",
+          "noMetasIsNoResults",
+          "parsesPosterYearKindAndAStremioLink"
+        ],
+        "dev.glasslauncher.search.FuzzyMatchTest": [
+          "aGuessNeverBeatsARealMatch",
+          "accentsAndCaseAreFolded",
+          "lettersInOrderMatchAndWordStartsAndRunsScoreHigher",
+          "oneOrTwoTyposAndASwapAreForgiven"
+        ],
+        "dev.glasslauncher.search.SearchIndexTest": [
+          "aSlowAnswerForOldTextNeverReplacesANewerList",
+          "aTypoStillFindsTheAppAndRanksBelowARealMatch",
+          "everyKindOfResultNamesItsSource",
+          "mergeIsBestScoreFirstThenAppsBeforeTitlesAndNoDuplicates",
+          "musicOffersASearchInEachInstalledMusicAppAndTheirRowsAreMusic",
+          "resultsAreCapped",
+          "scoresRankExactThenPrefixThenWordThenContains",
+          "tabsShowOnlyOnceATypeHasResults",
+          "theModelAnswersLocallyAtOnceThenAddsCinemetaOnceTheTypingRests",
+          "theMusicFilterKeepsOnlyMusic"
+        ],
+        "dev.glasslauncher.system.KeysServicePolicyTest": [
+          "aBootIsAChangedBootCounterNotANewProcess",
+          "aManualOffRightAfterTheHealIsTheUsersBecauseTheHealRecordedTheInstall",
+          "aReinstallOfTheSameVersionCodeIsStillAnUpdate",
+          "anApkInstallAsksOnceAndNeverEnables",
+          "atBootItIsReEnabledEvenOnTheSameVersion",
+          "modeDecision",
+          "offOnTheSameVersionAfterBeingSeenOnIsTheUserAndGlassFollows",
+          "rootOrSecureSettingsReEnableAfterAnUpdate",
+          "serviceOnIsRecorded",
+          "settingOffMeansNothingIsDone"
+        ],
+        "dev.glasslauncher.system.KeysServiceTest": [
+          "addsItToAnEmptyOrMissingSetting",
+          "appendsToOthersAndNeverDuplicates"
+        ],
+        "dev.glasslauncher.system.LaunchGateTest": [
+          "backCancelsUntilTheAppHasTheForeground",
+          "neverAfterTheCap",
+          "noLaunchNoInterrupt",
+          "theLaunchTimeIsKeptOnTheWallClockForUsageEvents"
+        ],
+        "dev.glasslauncher.home.DevelopmentUiTest": [
+          "appMenuCreatesSingleGermanFolderWithDone",
+          "appearanceSurvivesActivityRecreationAndMenuRemainsUsable",
+          "backFromHomeFinishesOnlyThisActivity",
+          "blockedHomeRequestsCannotOpenSystemPanels",
+          "declaredIconIsUsedWhenBannerIsMissing",
+          "developmentUsesGlassArchitectureEvenWithSavedPremiumScene",
+          "dpadMovesBetweenTilesAndRowsWithoutLosingFocus",
+          "emptyHomeExplainsHowToRestoreAppsAndSettingsStayReachable",
+          "emptyLightHomeAndSettingsRemainNavigable",
+          "failedAppLaunchShowsGermanNoticeWithoutSystemActions",
+          "fallbackNamesAreDistinctAndRenamesInvalidateDiskArtwork",
+          "folderCanOpenAndRenameDialogBackReturnsFocus",
+          "folderRemovalOpensOnCancelAndBackKeepsItsApps",
+          "germanDateAndTwelveAndTwentyFourHourClockUseLocalTime",
+          "germanHomeAndContextMenuEvenOnEnglishSystem",
+          "glassAppHeroUsesInstalledBanner",
+          "glassClockRefreshesOnResume",
+          "glassSettingsLabelsFitAndHeroModeWorks",
+          "hidingAnAppOffersRestoreInSettings",
+          "historicalPremiumHomeComparisonOnly",
+          "infoIsOnlyShownAfterOpeningInfo",
+          "installedBannerPrecedesBuiltinArtAndIcon",
+          "lightFolderAndConfirmationKeepGermanTextReadable",
+          "lightHomeAndMenusHaveReadableGlassSurfaces",
+          "longFolderNameAndLargeTextDoNotClipActions",
+          "longOkOpensContextMenuWithoutLaunchingApp",
+          "longOkOpensSafeAppMenuAndBackRestoresFocus",
+          "missingArtworkIsShownAsNeutralFallbackInActualHome",
+          "missingArtworkUsesNeutralTileAndSharesBoundedCache",
+          "moveHelpIsOutsideDockAndActuallyReorders",
+          "noSearchResultsRemainGermanAndBackRestoresFocus",
+          "nonMediaLauncherAppsAreDynamicallyDiscoveredAndSearchable",
+          "normalAnimationLaunchHandsOffOnceAndReturnsToHome",
+          "normalMotionFocusAndMenusRemainStable",
+          "oldConfigDefaultsAndManualSceneRoundTrip",
+          "originalGridRowsAreReachableAndBackRestoresDock",
+          "reducedMotionDoubleRequestStartsExactlyOneActivity",
+          "remoteSettingsKeyOpensOnlyPrivateDevelopmentSettings",
+          "repeatedMenuPressDuringCaptureDoesNotStackDuplicatePanels",
+          "savedNightSceneDoesNotReplaceGlassBackdrop",
+          "sceneScheduleHonoursBoundariesAndUnknownSettings",
+          "scenesDecodeWithinMemoryLimitAndMissingOrInvalidDataFallBack",
+          "searchShowsOnlyVisibleInstalledAppsAndBackReturnsHome",
+          "selectedAppLaunchesOnceAndHomeResumesWithoutPrivilegedActions",
+          "settingsExposeWorkingGlassWallpaperAndClockInsteadOfScenes",
+          "smallerTvLayoutKeepsClockAndDockOnScreen",
+          "textEntryRemainsUsableWithKeyboardSizedWindowReduction",
+          "textInputUsesItsOwnPanelAndBackPreservesSearch",
+          "themeMotionGlassTextAndWallpaperAreSavedOnlyInOwnConfig",
+          "warmAppHeroSurvivesActivityRecreation"
+        ],
+        "dev.glasslauncher.system.DevelopmentIsolationTest": [
+          "addonDiscoveryBindingAndProviderAreBlockedBeforeAndroidCalls",
+          "appManagementNeverLaunchesDetailsOrUninstall",
+          "backupsAndConfigImportCannotReadOrWriteSharedData",
+          "companionTransportsAndDownloadsCannotStart",
+          "deniedPublicInstallPreservesTheInputApk",
+          "directSystemEntrancesCannotWriteSettingsOrLaunchActivities",
+          "installOrchestrationNeverReachesAnyEdgeEvenWithElevatedMode",
+          "manifestHasOnlyOwnDeclarationsAndNoServices",
+          "manualLaunchersResolveButHomeDoesNot",
+          "ownIdentityAndActualActivityClassResolve",
+          "packageInstallerAndResultReceiverRemainInactive",
+          "privatePathsRejectTraversalAndSiblingDirectories",
+          "rootProbeAndAllProcessPathsAreBlockedBeforeFactory",
+          "startupAndResumeIgnoreEnablingConfiguration",
+          "updaterMakesNoNetworkRequestAndStagesNoFile"
+        ],
+        "dev.glasslauncher.home.FolderRearrangeTest": [
+          "aRowDownShiftsTheAppsBetween",
+          "aRowUpShiftsTheAppsBetween",
+          "aShortLastRowTakesTheAppAtItsEnd",
+          "anotherFolderIsUntouched",
+          "downAndUpMoveARow",
+          "edgesAreNoOps",
+          "hiddenAppsAndTheTrayAreSkipped",
+          "movesLeftByOne",
+          "movesRightByOneSwapsNeighbours",
+          "noOpsReturnTheSameConfig",
+          "nothingIsLostOrDuplicated",
+          "rightAndLeftMoveOnePlace",
+          "twoQuickPressesWalkTwoPlacesNotBackAndForth"
+        ],
+        "dev.glasslauncher.system.LaunchNoticeTest": [
+          "aBlankLabelStillReads",
+          "itNamesTheApp"
+        ],
+        "dev.glasslauncher.apps.TileCacheTest": [
+          "aCallerThatLeavesDoesNotCancelTheRenderOthersWaitOn",
+          "aTileDrawnBeforeIsReadBackFromDiskNotDrawnAgain",
+          "anAppWithNoUpdateTimeIsNeverCachedOnDisk",
+          "anUpdatedAppIsDrawnAgainNotServedItsOldTile",
+          "burstLoadsAndWarmHitsKeepOneRenderWithMeasuredHostCosts",
+          "concurrentLoadsOfOneTileDrawItOnce",
+          "preloadFillsTheCacheInTheGivenOrderAndStopsAtTheLimit",
+          "theDiskCacheKeepsTheNewestTiles"
+        ],
+        "dev.glasslauncher.apps.TileVersionTest": [
+          "anEntryBuiltWithoutAVersionStillWorks",
+          "anUpdatedAppHasADifferentTileKey",
+          "theRepositoryReportsWhenEachPackageWasLastUpdated",
+          "theSameVersionKeepsTheSameKey"
+        ],
+        "dev.glasslauncher.home.HeroCacheTest": [
+          "keepOnlyDropsWhatABrowseLeftBehind",
+          "keepsOnlyTheMostRecentlyUsed",
+          "trimEmptiesIt"
+        ],
+        "dev.glasslauncher.glass.BackdropSheetTest": [
+          "anotherVariantBakesTheSheetOnceOnDemand",
+          "theDefaultVariantHasNoSheet"
+        ],
+        "dev.glasslauncher.glass.BlurBackendTest": [
+          "repeatedInitializationPreservesWorkingFallbackAndSourceOwnership",
+          "successfulNoOpBackendFallsBackToActualBlur"
+        ]
+      },
+      "Original": {
+        "dev.glasslauncher.system.ApkInstallTest": [
+          "aChangedFileIsRefusedBeforeAndAfterTheModeSwitch",
+          "aResultThatRacedTheTimeoutWins",
+          "apkModeNeedsUnknownSourcesThenUsesTheCard",
+          "cardSaysWhenThereIsNoChecksum",
+          "cardWarnsOnSignerChangeAndDowngrade",
+          "everySignerMustMatch",
+          "modeFollowsWhatIsAvailable",
+          "osModeCommitsSilently",
+          "pendingStatusLeavesTheWaiterOpenUntilTheFinalOne",
+          "proModeFallsBackToTheCardOnlyWhenThereIsNoSu",
+          "proModeUsesRootAndDoesNotFallBackAfterAFailure",
+          "proTimeoutIsVerifiedNeverReinstalled",
+          "riskyCardsDefaultToCancel",
+          "rootMapping",
+          "rotatedKeyKeepsTheInstalledOneInItsLineage",
+          "signerComparison",
+          "stagingUsesUniqueFilesAndOnlySweepsStaleOnes",
+          "statusMapping",
+          "suDeniedWithNoOutputFallsBackToTheCard",
+          "theApkIsHashedOffTheCallersThread",
+          "timeoutGivesNoResult",
+          "updaterDigest",
+          "versionComparison"
+        ],
+        "dev.glasslauncher.system.RootProcessTest": [
+          "aMissingBinaryIsNotStarted",
+          "aStuckProcessTimesOutInsteadOfBlockingOnItsOutput",
+          "anInterruptIsATimeoutNotANoSuAndKeepsTheFlag",
+          "anOrdinaryRunReturnsItsExitCodeAndOutput"
+        ],
+        "dev.glasslauncher.home.MoveHintsTest": [
+          "eachPlaceHasItsOwnShortHints",
+          "everyHintIsDescribedInWordsForScreenReaders",
+          "inTheLightThemeTheBarStaysLightOverABlackPage",
+          "itFitsInsideTheSafeWidthAtTheLargestTextSize",
+          "theBarStaysDenseOverAWhitePage"
+        ],
+        "dev.glasslauncher.home.GlassReferenceTest": [
+          "originalAppMenuReference",
+          "originalDarkHomeReference",
+          "originalFocusAndMenuStillWorkWithReducedMotion",
+          "originalLightHomeReference"
+        ],
+        "dev.glasslauncher.home.HeroCacheTest": [
+          "keepOnlyDropsWhatABrowseLeftBehind",
+          "keepsOnlyTheMostRecentlyUsed",
+          "trimEmptiesIt"
+        ],
+        "dev.glasslauncher.glass.BlurBackendTest": [
+          "repeatedInitializationPreservesWorkingFallbackAndSourceOwnership",
+          "successfulNoOpBackendFallsBackToActualBlur"
+        ]
+      }
+    },
+    "python": {
+      "test_apk_isolation.py": {
+        "tests": 37,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "seconds": 60.62686419099998
+      },
+      "test_apk_size_report.py": {
+        "tests": 19,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "seconds": 0.17983034000002363
+      },
+      "test_ci_development.py": {
+        "tests": 56,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "seconds": 1.3201621899999623
+      },
+      "test_ci_size_gate.py": {
+        "tests": 40,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "seconds": 4.610022214999958
+      },
+      "test_compare_apk_size_profile.py": {
+        "tests": 60,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "seconds": 0.48501266600004556
+      },
+      "test_development_manifest.py": {
+        "tests": 11,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "seconds": 0.0026393630000143276
+      }
+    },
+    "python_driver": "scripts/ci-development.py: python_tests(pattern, expected, output); APK_ISOLATION_INTEGRATION=1",
+    "build_command": "./gradlew :app:assembleDevelopmentDebug --offline --no-configuration-cache --console=plain",
+    "build_result": "BUILD SUCCESSFUL",
+    "apk": {
+      "application_id": "io.github.ordondawid2004del.tvhome.dev",
+      "variant": "developmentDebug",
+      "name": "TV Home – Entwicklung",
+      "version_name": "0.3.0-m1-dev",
+      "version_code": 458984,
+      "min_sdk": "28",
+      "target_sdk": "36",
+      "sha256": "f55e6225d23b26585370ee9ce622f48e68cea151d5a5e156389730d953575a44",
+      "bytes": 20294989,
+      "certificate_sha256": "6c3ac4ffc476b2749fcb135f5965c4ca03a3f1dc7ecda4e66c3a565719edcbdc",
+      "signature_verified": true,
+      "expected_certificate_independent_from_apk": true,
+      "m0_development_exit": 0,
+      "m0_production_exit": 1,
+      "m1_manifest_exit": 0,
+      "release_size_exit": 1,
+      "release_limit_bytes": 3563000,
+      "release_excess_bytes": 16731989,
+      "lint": {
+        "Error": 0,
+        "Fatal": 0,
+        "Warning": 237,
+        "Information": 0,
+        "Hint": 22
+      },
+      "no_production_or_ci_approval": true,
+      "premium_screen_classes_and_scene_assets_absent": true,
+      "source_hashes_matched": 849
+    },
+    "security_commands": [
+      "apksigner verify --verbose --print-certs <APK>",
+      "python3 scripts/check-apk-isolation.py <APK> --expected-id io.github.ordondawid2004del.tvhome.dev --expected-cert-sha256 <documented-certificate> --sdk <SDK> --mode development",
+      "python3 scripts/check-development-manifest.py <apkanalyzer-manifest.xml>",
+      "scripts/apk-size-check <APK>"
+    ],
+    "evidence_sha256": {
+      "evidence/final-validation.log": "1951c3d0188f0b8b4584d89734ac98a98d81669c565ebd9b73cbcbb3a07ed273",
+      "evidence/apk-build.log": "37aa8ca15943e4930b7807e6f43c32e48a3d6c1ce141e7003318d0a6554346f9",
+      "evidence/python-tests.log": "87f0e7464d96a7ca788fc7bc30f2250f8ceeef9531a31ee4a9d5d703ab713ba0",
+      "evidence/junit/Development-TEST-dev.glasslauncher.LayoutTest.xml": "1579f9b1182cd3fa09d3cae8f9b40dc3c9f7c1c9987c73742b5a6dfa8b0e1b60",
+      "evidence/junit/Development-TEST-dev.glasslauncher.apps.AppArtTest.xml": "7c4e44243a39049b592c48d6fc3c2a321c2c55246eaace76f5231ddc2cafc513",
+      "evidence/junit/Development-TEST-dev.glasslauncher.apps.TileCacheTest.xml": "f4426519316a1ab3ac0ad238d596c876077403bce7da96f4631ef1673c54de05",
+      "evidence/junit/Development-TEST-dev.glasslauncher.apps.TileVersionTest.xml": "efd0f6beb466c8a16be4fd3c16c167a6f704394c787fbf9c7c0050c669126105",
+      "evidence/junit/Development-TEST-dev.glasslauncher.data.ConfigStoreFullDiskTest.xml": "e986e654ce11a64494b2c9411f5def5f21e17b20102fc04c38bfe81eecae52ae",
+      "evidence/junit/Development-TEST-dev.glasslauncher.dream.ScreensaverTimeoutTest.xml": "f0e2b00cd6a41baff9538a88d75aa8c7f53b95cb8d93f80dc77e08274c7ba427",
+      "evidence/junit/Development-TEST-dev.glasslauncher.featured.DiskFeedCacheTest.xml": "9aff194faab7da3d9bb9937d6fad37c70e558dd1b888cc4b3e7b919b6e9f3a62",
+      "evidence/junit/Development-TEST-dev.glasslauncher.featured.YouTubeFeedTest.xml": "ca4e79b565841b05e658580f6e8cc1abb8e3989b1d91f14cbe94ad4bb2ce57d2",
+      "evidence/junit/Development-TEST-dev.glasslauncher.glass.BackdropSheetTest.xml": "b0499cad253f32794e39581f96e80bf0f9c47685f0f1d50b6aa3b2068fb2aaf2",
+      "evidence/junit/Development-TEST-dev.glasslauncher.glass.BlurBackendTest.xml": "0ff3bd3f0b37783be44406e5edc1272207d383c8de47f7a3b1b06c93d09e6623",
+      "evidence/junit/Development-TEST-dev.glasslauncher.home.DevelopmentUiTest.xml": "6cdd689f4609737162bfe1eaae3a396fdf023c92efa3bbd4c586f8a039da36f8",
+      "evidence/junit/Development-TEST-dev.glasslauncher.home.FolderRearrangeTest.xml": "eef52d73b836437dcf92957c6f55e2db33b04dfc5603e35fe76517fffee33079",
+      "evidence/junit/Development-TEST-dev.glasslauncher.home.HeroCacheTest.xml": "02a7e646cba9d346cda072f8f3fbb15e820e9831360a2d84cc28d53bc25ec43a",
+      "evidence/junit/Development-TEST-dev.glasslauncher.net.PublicHttpTest.xml": "0b007cf12b790ba93e013823d6f886eb79d2751322caec3f898671ac0b220941",
+      "evidence/junit/Development-TEST-dev.glasslauncher.search.CinemetaSearchTest.xml": "118ab2b052e712ea8394eb7cc019ae76efb9b36af8bdba91af4d0e6474960454",
+      "evidence/junit/Development-TEST-dev.glasslauncher.search.FuzzyMatchTest.xml": "6b3a290d2c516760e89fac8831de295ed09c055a752d54ffba852eb0125439eb",
+      "evidence/junit/Development-TEST-dev.glasslauncher.search.SearchIndexTest.xml": "38bd792c1e4192b0a5138e550968800de0265bb701388bfb5f79d835581c1f19",
+      "evidence/junit/Development-TEST-dev.glasslauncher.system.DevelopmentIsolationTest.xml": "03ce5367cab1c4d29547c3f680979ffbaf94e1c9df0381beabcc075277d25a08",
+      "evidence/junit/Development-TEST-dev.glasslauncher.system.KeysServicePolicyTest.xml": "a23e53969e415575cb73adfb54a80d8a577c05cc7d56e912d3df279470d9ed8b",
+      "evidence/junit/Development-TEST-dev.glasslauncher.system.KeysServiceTest.xml": "f773c0ebdc024e1ffc38921112a945e1137a7ef9542608ef3ed543c0f591a386",
+      "evidence/junit/Development-TEST-dev.glasslauncher.system.LaunchGateTest.xml": "fd8e6e094dfa346d55c65722b45fb0c7e9d770b5f7c0b681e63d737b140d4d44",
+      "evidence/junit/Development-TEST-dev.glasslauncher.system.LaunchNoticeTest.xml": "2a5e67d449995398228879d5641ca45db23570445e669774748be0e6e41f3458",
+      "evidence/junit/Original-TEST-dev.glasslauncher.glass.BlurBackendTest.xml": "7d3ad77d005476acabad03e9b69b1f7c5b69b0b0e2f55f24f64083a96af89ad8",
+      "evidence/junit/Original-TEST-dev.glasslauncher.home.GlassReferenceTest.xml": "85957d1e59b1e9584057cccab433a29eb2533ce5124dadbfff1377e2bfd60c61",
+      "evidence/junit/Original-TEST-dev.glasslauncher.home.HeroCacheTest.xml": "8a01d4620e7601d1411b9b99e954f88e1cff47b615372f1493e56507a519cc9e",
+      "evidence/junit/Original-TEST-dev.glasslauncher.home.MoveHintsTest.xml": "37931c0616b3d7b0d0e0e112409a2d5d5a0add6b7d3007c4a595a0cb06668129",
+      "evidence/junit/Original-TEST-dev.glasslauncher.system.ApkInstallTest.xml": "ccaabcf523f5eb44653214c7f19c26d8f77d901b8617291c3ea1c77a0e5e3f0e",
+      "evidence/junit/Original-TEST-dev.glasslauncher.system.RootProcessTest.xml": "4663e37b3c8422184fc8cb3d91d46097078d6a86fab6c89630564bd0ba4a7016"
+    }
+  },
+  "current_review": {
+    "product_tests_run": false,
+    "source_files_hash_matched": 849,
+    "screenshot_bytes_matched": true,
+    "scope": "documentation and six unchanged rendering files only",
+    "evidence_note": "Original logs/XML/APK remain private; hashes bind the reviewed local evidence, not independently downloadable proof."
+  },
+  "screenshots": [
+    {
+      "file": "screenshots/startseite-dunkel.png",
+      "original_file": "startseite-dunkel.png",
+      "sha256": "2dcac909072bbf537a2835c855a3904e72c4d7915efd884e09f5de022a4b5c13",
+      "synthetic_app_art": true
+    },
+    {
+      "file": "screenshots/startseite-hell.png",
+      "original_file": "C-glass-restored-light.png",
+      "sha256": "9d1aefa731e07c2ccb35e7945b6b36a0ae4ea71d4bc5fe0ca16a30e9a83278da",
+      "synthetic_app_art": true
+    },
+    {
+      "file": "screenshots/app-fokus.png",
+      "original_file": "app-fokus-animationen-normal.png",
+      "sha256": "09e9d5545cbf089d457cc72ffc75244840ebf7550f64bf7f7ede99c2316105de",
+      "synthetic_app_art": true
+    },
+    {
+      "file": "screenshots/app-suche.png",
+      "original_file": "app-suche.png",
+      "sha256": "be0f68c75ec64cde4338764a1f8de43c98a2e85aec9b9c0848abb0a8be3c6959",
+      "synthetic_app_art": true
+    },
+    {
+      "file": "screenshots/einstellungen.png",
+      "original_file": "einstellungen-hell-gross.png",
+      "sha256": "f49fa5df61add179a4745b5b6c2f4c0e7e01b60fc1fcbe36e9b57faca9774e70",
+      "synthetic_app_art": true
+    },
+    {
+      "file": "screenshots/app-hero.png",
+      "original_file": "app-hero-wiederaufnahme.png",
+      "sha256": "cbbb837be767d992226833ad516ed20ed6dd6f6f1ecd3ab8dc5ae1b7074f042d",
+      "synthetic_app_art": true
+    }
+  ]
+}
