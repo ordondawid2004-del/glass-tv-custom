@@ -96,7 +96,7 @@ fun FocusTile(
         label = "scale",
     )
     // The shadow lifts in step with the tile.
-    val lift by animateFloatAsState(if (focused) 1f else 0f, if (focused) Motion.focusIn() else Motion.focusOut(), label = "lift")
+    val lift by animateFloatAsState(if (focused) 1f else 0f, if (prefs.reduceMotion) tween(120) else if (focused) Motion.focusIn() else Motion.focusOut(), label = "lift")
     val tiltX = remember { Animatable(0f) }
     val tiltY = remember { Animatable(0f) }
     // Move mode's jiggle (P109, tvOS 26.6 HBAppGridView): only the moved cell, rotation +-1.62 deg and a 5-point
@@ -104,14 +104,17 @@ fun FocusTile(
     val wiggleClock = remember { Animatable(0f) }
     val wiggleOn = remember { Animatable(0f) }
 
-    LaunchedEffect(focused) {
-        if (!focused || prefs.reduceMotion) return@LaunchedEffect
+    LaunchedEffect(focused, prefs.reduceMotion) {
+        if (!focused || prefs.reduceMotion) {
+            tiltX.snapTo(0f); tiltY.snapTo(0f)
+            return@LaunchedEffect
+        }
         // A hint of direction, not a wobble: tvOS doesn't tilt on D-pad moves at all (motion-spec §10), so
         // this is tiny and critically damped, settled before the focus scale is (was 8° with overshoot).
         launch { tiltY.snapTo(KeyDirection.dx * TILT_DEG); tiltY.animateTo(0f, spring(dampingRatio = 1f, stiffness = 600f)) }
         launch { tiltX.snapTo(-KeyDirection.dy * TILT_DEG); tiltX.animateTo(0f, spring(dampingRatio = 1f, stiffness = 600f)) }
     }
-    LaunchedEffect(wiggle) {
+    LaunchedEffect(wiggle, prefs.reduceMotion) {
         if (wiggle && !prefs.reduceMotion) {
             // Entering is a state change only: it starts at once. tvOS has no lift scale here; the cell keeps its focused look.
             wiggleOn.snapTo(1f)

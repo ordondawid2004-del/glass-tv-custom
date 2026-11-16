@@ -9,6 +9,7 @@ import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertSame
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
@@ -90,4 +91,17 @@ class TileCacheTest {
         cache.trim()
         assertEquals(3, cache.count())
     }
+    @Test fun burstLoadsAndWarmHitsKeepOneRenderWithMeasuredHostCosts() = runBlocking {
+        val art = art(disk = false)
+        val start = System.nanoTime()
+        val burst = (1..64).map { async(kotlinx.coroutines.Dispatchers.Default) { art.loadTile(spec(42)) } }.awaitAll()
+        val cold = System.nanoTime() - start
+        val warmStart = System.nanoTime()
+        repeat(1000) { assertSame(burst.first(), art.loadTile(spec(42))) }
+        val warm = System.nanoTime() - warmStart
+        assertEquals(1, art.rendered)
+        assertTrue(burst.all { it === burst.first() })
+        println("M3.2 host-only tile: 64 concurrent requests renders=${art.rendered}, cold_ns=$cold, 1000_memory_hits_ns=$warm")
+    }
+
 }

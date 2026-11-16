@@ -40,4 +40,25 @@ class ConfigStoreFullDiskTest {
             } finally { dir.setWritable(true) }
         } finally { scope.cancel() }
     }
+    @Test fun privateAppearanceSettingsSurviveClosingAndReopeningTheActualStore() = runBlocking {
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        val file = File(context.filesDir, "m32-persistence.preferences_pb")
+        val firstJob = SupervisorJob()
+        val firstScope = CoroutineScope(firstJob + Dispatchers.IO)
+        val data = androidx.datastore.preferences.core.PreferenceDataStoreFactory.create(scope = firstScope) { file }
+        val first = ConfigStore(context, firstScope, data)
+        val expected = first.config.value.copy(theme = ThemeMode.Light, reduceMotion = Auto.On,
+            reduceTransparency = true, textScale = 1.15f, clock24h = false,
+            background = BackgroundMode.Wallpaper, wallpaperLight = Wallpaper(WallpaperKind.Preset, "mist"),
+            hidden = setOf("example.browser"))
+        assertTrue(first.update { expected })
+        firstJob.cancel(); firstJob.join()
+        val secondScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+        try {
+            val reopened = ConfigStore(context, secondScope,
+                androidx.datastore.preferences.core.PreferenceDataStoreFactory.create(scope = secondScope) { file })
+            assertEquals(expected, reopened.config.value)
+        } finally { secondScope.cancel() }
+    }
+
 }

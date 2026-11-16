@@ -131,7 +131,7 @@ class DevelopmentUiTest {
     @Test fun remoteSettingsKeyOpensOnlyPrivateDevelopmentSettings() = home { scenario ->
         settings(scenario)
         compose.onAllNodesWithText("Einstellungen").onLast().assertIsDisplayed()
-        compose.onNodeWithText("M3.1 · Glass-Oberfläche für die getrennte Installation.").assertDoesNotExist()
+        compose.onNodeWithText("M3.2 · Glass-Oberfläche für die getrennte Installation.").assertDoesNotExist()
         compose.onNodeWithText("Darstellung: Dunkel").assertExists()
         compose.onNodeWithText("Uninstall").assertDoesNotExist()
         compose.onNodeWithText("AirPlay").assertDoesNotExist()
@@ -423,7 +423,7 @@ class DevelopmentUiTest {
     @Test fun infoIsOnlyShownAfterOpeningInfo() = home { scenario ->
         settings(scenario)
         compose.onNodeWithTag("development-info").activate()
-        compose.onNodeWithText("M3.1 · Glass-Oberfläche für die getrennte Installation.").assertExists()
+        compose.onNodeWithText("M3.2 · Glass-Oberfläche für die getrennte Installation.").assertExists()
         back(); compose.onNodeWithTag("development-theme").assertExists()
     }
 
@@ -650,6 +650,134 @@ class DevelopmentUiTest {
             listOf("app-switcher", "tv-settings", "remotes", "downloads").forEach { compose.onNodeWithTag(it).assertDoesNotExist() }
         }
         assertNull(shadowOf(app).nextStartedActivity)
+    }
+
+    @Test fun reducedMotionDoubleRequestStartsExactlyOneActivity() = home({ it.copy(reduceMotion = Auto.On) }) { scenario ->
+        while (shadowOf(app).nextStartedActivity != null) Unit
+        scenario.onActivity { activity ->
+            val model = androidx.lifecycle.ViewModelProvider(activity)[HomeModel::class.java]
+            val entry = model.layout.value.dock.first()
+            model.launch(entry); model.launch(entry)
+        }
+        compose.waitUntil(10_000) {
+            shadowOf(android.os.Looper.getMainLooper()).idleFor(java.time.Duration.ofMillis(50))
+            shadowOf(app).peekNextStartedActivity() != null
+        }
+        compose.settle()
+        assertNotNull(shadowOf(app).nextStartedActivity)
+        assertNull("Pending duplicate request is ignored", shadowOf(app).nextStartedActivity)
+        scenario.moveToState(Lifecycle.State.CREATED); scenario.moveToState(Lifecycle.State.RESUMED)
+        compose.settle(); compose.onNodeWithTag("home").assertExists()
+    }
+
+    @Test fun noSearchResultsRemainGermanAndBackRestoresFocus() = home {
+        val prior = compose.focused()
+        openSearch(); compose.onNodeWithTag("development-search-query").activate()
+        clickLabel("Leer, Bearbeiten")
+        compose.onNodeWithTag("text-input").performTextInput("zzzz-keine-app-123")
+        compose.onNodeWithTag("text-input").performImeAction(); compose.settle()
+        compose.onNodeWithText(app.getString(R.string.tvh_no_results)).assertExists()
+        capture("suche-keine-treffer")
+        back(); assertEquals(prior, compose.focused())
+    }
+
+    @Test fun appearanceSurvivesActivityRecreationAndMenuRemainsUsable() = home { scenario ->
+        settings(scenario)
+        compose.onNodeWithTag("development-theme").activate()
+        compose.onNodeWithTag("development-text-size").activate()
+        compose.onNodeWithTag("development-clock").activate()
+        compose.waitUntil { config.theme == ThemeMode.Light && config.textScale > 1f && !config.clock24h }
+        scenario.recreate(); compose.settle()
+        settings(scenario)
+        listOf("Darstellung: Hell", "Textgröße: Groß", "Uhr: 12 Stunden").forEach(::assertTextFits)
+        capture("einstellungen-neustart")
+        back(); compose.onNodeWithTag("home").assertExists()
+    }
+
+    @Test fun normalMotionFocusAndMenusRemainStable() = home({ it.copy(reduceMotion = Auto.Off) }) {
+        val initial = compose.focused()
+        compose.press(Button.Right); compose.settle()
+        val next = compose.focused(); assertNotEquals(initial, next)
+        capture("app-fokus-animationen-normal")
+        compose.press(Button.Menu); compose.settle()
+        compose.onNodeWithTag("overlay-top:AppMenu").assertExists()
+        back(); assertEquals(next, compose.focused())
+        compose.press(Button.Left); compose.settle(); assertEquals(initial, compose.focused())
+    }
+
+    @Test fun missingArtworkIsShownAsNeutralFallbackInActualHome() {
+        val pkg = "example.fixture.browser"
+        val pm = shadowOf(app.packageManager)
+        val ai = android.content.pm.ApplicationInfo().apply { packageName = pkg; nonLocalizedLabel = "Beispiel-Browser ohne Grafik" }
+        pm.installPackage(android.content.pm.PackageInfo().apply { packageName = pkg; applicationInfo = ai })
+        val component = android.content.ComponentName(pkg, "$pkg.Main")
+        pm.addOrUpdateActivity(android.content.pm.ActivityInfo().apply {
+            packageName = pkg; name = component.className; applicationInfo = ai; nonLocalizedLabel = "Beispiel-Browser ohne Grafik"; exported = true
+        })
+        pm.addIntentFilterForActivity(component, android.content.IntentFilter(android.content.Intent.ACTION_MAIN).apply {
+            addCategory(android.content.Intent.CATEGORY_LAUNCHER)
+        })
+        home({ it.copy(dock = listOf(pkg) + it.dock.take(5)) }) {
+            compose.onNodeWithTag("app:$pkg").assertExists()
+            compose.onNodeWithTag("app:$pkg").performSemanticsAction(SemanticsActions.RequestFocus)
+            compose.settle(); capture("fehlendes-artwork")
+            openSearch(); compose.onNodeWithTag("search-app:$pkg").assertExists()
+        }
+    }
+
+    @Test fun repeatedMenuPressDuringCaptureDoesNotStackDuplicatePanels() = home { scenario ->
+        val focused = compose.focused()
+        scenario.onActivity { activity ->
+            repeat(2) {
+                activity.dispatchKeyEvent(KeyEvent(KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_MENU))
+                activity.dispatchKeyEvent(KeyEvent(KeyEvent.ACTION_UP, KeyEvent.KEYCODE_MENU))
+            }
+        }
+        compose.settle()
+        compose.onAllNodesWithTag("overlay-top:AppMenu").assertCountEquals(1)
+        back()
+        compose.onNodeWithTag("overlay-top:AppMenu").assertDoesNotExist()
+        assertEquals(focused, compose.focused())
+    }
+
+    @Test fun normalAnimationLaunchHandsOffOnceAndReturnsToHome() = home({ it.copy(reduceMotion = Auto.Off) }) { scenario ->
+        val selected = compose.focused()!!.removePrefix("app:")
+        while (shadowOf(app).nextStartedActivity != null) Unit
+        compose.press(Button.Select)
+        compose.settle()
+        compose.waitUntil(15_000) {
+            shadowOf(android.os.Looper.getMainLooper()).idleFor(java.time.Duration.ofMillis(50))
+            shadowOf(app).peekNextStartedActivity() != null
+        }
+        assertEquals(selected, shadowOf(app).nextStartedActivity.component?.packageName)
+        assertNull(shadowOf(app).nextStartedActivity)
+        scenario.moveToState(Lifecycle.State.CREATED); scenario.moveToState(Lifecycle.State.RESUMED)
+        compose.settle(); compose.onNodeWithTag("home").assertExists()
+    }
+
+    @Test fun warmAppHeroSurvivesActivityRecreation() = home({ it.copy(background = dev.glasslauncher.data.BackgroundMode.Featured) }) { scenario ->
+        val selected = compose.focused()!!.removePrefix("app:")
+        compose.waitUntil(10_000) { compose.onAllNodesWithTag("app-art:$selected").fetchSemanticsNodes().isNotEmpty() }
+        assertTrue("Hero memory cache is populated", HeroCache.app.size > 0)
+        scenario.recreate(); compose.settle()
+        compose.waitUntil(10_000) { compose.onAllNodesWithTag("app-art:$selected").fetchSemanticsNodes().isNotEmpty() }
+        capture("app-hero-wiederaufnahme")
+    }
+
+    @Test fun fallbackNamesAreDistinctAndRenamesInvalidateDiskArtwork() = kotlinx.coroutines.runBlocking {
+        val tile = dev.glasslauncher.apps.TileArt(app, dev.glasslauncher.apps.IconPacks(app), null)
+        val entry = dev.glasslauncher.apps.AppEntry("example.missing", "Beispiel-Browser", android.content.ComponentName("example.missing", "Main"), updated = 1L)
+        val first = dev.glasslauncher.apps.TileSpec(entry, null, null)
+        val renamed = first.copy(app = entry.copy(label = "Beispiel-Dateimanager"))
+        assertNotEquals(tile.diskKey(first), tile.diskKey(renamed))
+        val a = tile.loadTile(first).image.asAndroidBitmap().copy(android.graphics.Bitmap.Config.ARGB_8888, false)
+        val b = tile.loadTile(renamed).image.asAndroidBitmap().copy(android.graphics.Bitmap.Config.ARGB_8888, false)
+        assertFalse("Real labels make unknown app tiles distinguishable", a.sameAs(b))
+        // The lower part contains the label, rather than an otherwise identical blank tile.
+        val pixels = IntArray(a.width * 70)
+        a.getPixels(pixels, 0, a.width, 0, 125, a.width, 70)
+        assertTrue(pixels.any { android.graphics.Color.red(it) > 180 })
+        a.recycle(); b.recycle()
     }
 
 }

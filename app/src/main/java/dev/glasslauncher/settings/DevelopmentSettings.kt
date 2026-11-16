@@ -27,7 +27,7 @@ internal fun DevelopmentSettings(model: HomeModel, cfg: LauncherConfig, active: 
             MenuRow(ui.getString(R.string.tvh_back), { info = false }, Modifier.focusRequester(first))
             Text("TV Home", style = Type.heading, color = palette.primary)
             Text(ui.getString(R.string.tvh_version, BuildConfig.VERSION_NAME), style = Type.body, color = palette.primary)
-            Text(ui.getString(R.string.tvh_info_m31), style = Type.body, color = palette.primary)
+            Text(ui.getString(R.string.tvh_info_m32), style = Type.body, color = palette.primary)
             Text(ui.getString(R.string.tvh_isolation), style = Type.secondary, color = palette.secondary)
         } else {
             MenuRow(ui.getString(R.string.tvh_appearance, ui.getString(if (cfg.theme == ThemeMode.Light) R.string.tvh_light else R.string.tvh_dark)), {

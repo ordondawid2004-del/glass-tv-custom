@@ -35,6 +35,8 @@ class GlassReferenceTest {
     @get:Rule val compose = createComposeRule()
     @get:Rule val clock = PinnedClockRule()
 
+    private lateinit var backDispatcher: androidx.activity.OnBackPressedDispatcher
+
     private fun show(light: Boolean, block: () -> Unit) {
         val app = RuntimeEnvironment.getApplication() as GlassReferenceApplication
         TvHarness.setUp(featured = false, config = { it.copy(clock24h = true,
@@ -53,7 +55,10 @@ class GlassReferenceTest {
         try {
             val model = HomeModel(app)
             store.put("reference", model)
-            compose.setContent { HomeScreen(model, kotlinx.coroutines.flow.emptyFlow()) }
+            compose.setContent {
+                backDispatcher = androidx.activity.compose.LocalOnBackPressedDispatcherOwner.current!!.onBackPressedDispatcher
+                HomeScreen(model, kotlinx.coroutines.flow.emptyFlow())
+            }
             compose.waitForHome(); compose.settle()
             compose.onNodeWithTag("home").assertExists()
             compose.onNodeWithTag("tray").assertExists()
@@ -79,4 +84,17 @@ class GlassReferenceTest {
         compose.onNodeWithText("Edit Home Screen").assertExists()
         capture("A-original-app-menu")
     }
+    @Test fun originalFocusAndMenuStillWorkWithReducedMotion() = show(false) {
+        val app = RuntimeEnvironment.getApplication() as GlassReferenceApplication
+        runBlocking { app.app.config.update { it.copy(reduceMotion = Auto.On) } }
+        compose.settle(); val first = compose.focused()
+        compose.press(Button.Right); compose.settle(); val next = compose.focused()
+        assertNotEquals(first, next)
+        compose.press(Button.Menu); compose.settle()
+        compose.onNodeWithText("Edit Home Screen").assertExists()
+        compose.runOnIdle { backDispatcher.onBackPressed() }; compose.settle()
+        assertEquals(next, compose.focused())
+        capture("A-original-reduced-motion")
+    }
+
 }

@@ -152,7 +152,10 @@ class TileArt(context: Context, private val iconPacks: IconPacks, private val di
     suspend fun loadTile(spec: TileSpec): LoadedTile {
         cache.get(spec)?.let { return it }
         val job = synchronized(inFlight) {
-            inFlight[spec] ?: scope.async {
+            // A producer can finish between the first lookup and this lock.
+            cache.get(spec)?.let { return it }
+            // Register before starting: even a very fast disk hit must remove its own map entry.
+            inFlight[spec] ?: scope.async(start = kotlinx.coroutines.CoroutineStart.LAZY) {
                 try { produce(spec).also { cache.put(spec, it) } } finally { synchronized(inFlight) { inFlight.remove(spec) } }
             }.also { inFlight[spec] = it }
         }
@@ -208,7 +211,7 @@ class TileArt(context: Context, private val iconPacks: IconPacks, private val di
             val updated = runCatching { pm.getPackageInfo(name, 0).lastUpdateTime }.getOrNull() ?: return null
             "$name:$updated"
         }
-        return "v$DISK_VERSION|${if (dev.glasslauncher.system.RuntimeSafety.isolated) "installed-m3|" else ""}${app.packageName}|${app.component.className}|${app.updated}|$custom|$pack|${WIDTH}x$HEIGHT"
+        return "v$DISK_VERSION|${if (dev.glasslauncher.system.RuntimeSafety.isolated) "installed-m32|${app.label.length}:${app.label}|" else ""}${app.packageName}|${app.component.className}|${app.updated}|$custom|$pack|${WIDTH}x$HEIGHT"
     }
 
     /** Tidies the disk cache (call once, off the main thread). */
@@ -325,9 +328,20 @@ class TileArt(context: Context, private val iconPacks: IconPacks, private val di
             drawable.draw(canvas)
         } else {
             val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.rgb(178, 202, 223); style = Paint.Style.STROKE; strokeWidth = 4f }
-            val cx = WIDTH / 2f; val cy = HEIGHT / 2f
+            val cx = WIDTH / 2f; val cy = HEIGHT * 0.34f
             canvas.drawRoundRect(cx - 35, cy - 28, cx + 35, cy + 20, 8f, 8f, paint)
             canvas.drawLine(cx - 15, cy + 31, cx + 15, cy + 31, paint)
+            // An unknown icon still needs an identity in the dock, where ordinary banners carry
+            // their own branding. Lay out the real label off Main, inside the existing cached tile.
+            val label = app.label.trim().ifEmpty { app.packageName }
+            val textPaint = android.text.TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
+                color = Color.rgb(226, 235, 244); textSize = 21f
+                typeface = android.graphics.Typeface.create("sans-serif-medium", android.graphics.Typeface.NORMAL)
+            }
+            val text = android.text.StaticLayout.Builder.obtain(label, 0, label.length, textPaint, WIDTH - 32)
+                .setAlignment(android.text.Layout.Alignment.ALIGN_CENTER).setIncludePad(false)
+                .setMaxLines(2).setEllipsize(android.text.TextUtils.TruncateAt.END).build()
+            canvas.save(); canvas.translate(16f, 125f); text.draw(canvas); canvas.restore()
         }
         return bitmap
     }

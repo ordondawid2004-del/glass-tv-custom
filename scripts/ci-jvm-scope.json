@@ -843,7 +843,7 @@
       "role": "B",
       "reason": "Weitere Discovery-/Icon-/Kachelregression; teils Robolectric-PackageManager oder Legacy-Menüs. Variantenverträglichkeit separat prüfen.",
       "facts": {
-        "sha256": "119aecb87989b2134ddd80b1c59b9dd0409ece0175298a7a1a40503203da0281",
+        "sha256": "6ba04591b58beb2ba369f7f19ac58b418713ea63d775b423a59ec9ab87d33988",
         "declarations": [
           "TileCacheTest"
         ],
@@ -855,6 +855,7 @@
               "aTileDrawnBeforeIsReadBackFromDiskNotDrawnAgain",
               "anAppWithNoUpdateTimeIsNeverCachedOnDisk",
               "anUpdatedAppIsDrawnAgainNotServedItsOldTile",
+              "burstLoadsAndWarmHitsKeepOneRenderWithMeasuredHostCosts",
               "concurrentLoadsOfOneTileDrawItOnce",
               "preloadFillsTheCacheInTheGivenOrderAndStopsAtTheLimit",
               "theDiskCacheKeepsTheNewestTiles"
@@ -945,7 +946,7 @@
       "role": "A",
       "reason": "Enthält verbindliche M1-Klasse(n); übrige Klassen sind einzeln getrennt klassifiziert.",
       "facts": {
-        "sha256": "e0a807b070c8c456d8871a00fa4b162c3f3aaf68fc7251624250ef004a4703a3",
+        "sha256": "aa9128b2af1b49e0a092188f696b239847381f885914421e0503c5ea8feec657",
         "declarations": [
           "ConfigStoreFullDiskTest"
         ],
@@ -953,7 +954,8 @@
           {
             "name": "dev.glasslauncher.data.ConfigStoreFullDiskTest",
             "methods": [
-              "aFailedWriteDoesNotThrowAndKeepsTheSavedConfig"
+              "aFailedWriteDoesNotThrowAndKeepsTheSavedConfig",
+              "privateAppearanceSettingsSurviveClosingAndReopeningTheActualStore"
             ],
             "ambiguous": false
           }
@@ -2347,6 +2349,36 @@
           "name": "dev.glasslauncher.glass.BackdropSheetTest",
           "role": "B",
           "reason": "Glas-/Bitmap-/Backdrop-Regressionsprüfung mit Android-/Native-Graphics-Ressourcen; separat ohne Baseline-Neuaufzeichnung.",
+          "variant": null
+        }
+      ]
+    },
+    {
+      "path": "app/src/test/java/dev/glasslauncher/glass/BlurBackendTest.kt",
+      "role": "B",
+      "reason": "M3.2: gerätefreie Prüfung des tatsächlichen Blur-Backends und CPU-Fallbacks; zusätzlich lokal in Development und Original, kein Geräte-/Shader-Leistungsnachweis.",
+      "facts": {
+        "sha256": "1f778477336e6651410b57bfd3c71658d9721074fce302739b1103a3974b412b",
+        "declarations": [
+          "BlurBackendTest"
+        ],
+        "test_classes": [
+          {
+            "name": "dev.glasslauncher.glass.BlurBackendTest",
+            "methods": [
+              "repeatedInitializationPreservesWorkingFallbackAndSourceOwnership",
+              "successfulNoOpBackendFallsBackToActualBlur"
+            ],
+            "ambiguous": false
+          }
+        ],
+        "unparsed_test_annotations": 0
+      },
+      "classes": [
+        {
+          "name": "dev.glasslauncher.glass.BlurBackendTest",
+          "role": "B",
+          "reason": "M3.2: gerätefreie Prüfung des tatsächlichen Blur-Backends und CPU-Fallbacks; zusätzlich lokal in Development und Original, kein Geräte-/Shader-Leistungsnachweis.",
           "variant": null
         }
       ]
@@ -7623,7 +7655,7 @@
       "role": "A",
       "reason": "M3.1: ursprüngliche Glass-Architektur, sichere Navigation, dynamische Apps, deutsches UI, Artwork und archivierter M3-Vergleich; verpflichtend in Development.",
       "facts": {
-        "sha256": "f5ce3aa2af964aaeea1c0953e1d8f373649afdf89bcf22d44aca0afda8eadfd5",
+        "sha256": "d3908602727e41517364702646aa4b6e601ec3fcbd9c2266dafd5bf950e17516",
         "declarations": [
           "DevelopmentUiTest"
         ],
@@ -7632,6 +7664,7 @@
             "name": "dev.glasslauncher.home.DevelopmentUiTest",
             "methods": [
               "appMenuCreatesSingleGermanFolderWithDone",
+              "appearanceSurvivesActivityRecreationAndMenuRemainsUsable",
               "backFromHomeFinishesOnlyThisActivity",
               "blockedHomeRequestsCannotOpenSystemPanels",
               "declaredIconIsUsedWhenBannerIsMissing",
@@ -7640,6 +7673,7 @@
               "emptyHomeExplainsHowToRestoreAppsAndSettingsStayReachable",
               "emptyLightHomeAndSettingsRemainNavigable",
               "failedAppLaunchShowsGermanNoticeWithoutSystemActions",
+              "fallbackNamesAreDistinctAndRenamesInvalidateDiskArtwork",
               "folderCanOpenAndRenameDialogBackReturnsFocus",
               "folderRemovalOpensOnCancelAndBackKeepsItsApps",
               "germanDateAndTwelveAndTwentyFourHourClockUseLocalTime",
@@ -7656,12 +7690,18 @@
               "longFolderNameAndLargeTextDoNotClipActions",
               "longOkOpensContextMenuWithoutLaunchingApp",
               "longOkOpensSafeAppMenuAndBackRestoresFocus",
+              "missingArtworkIsShownAsNeutralFallbackInActualHome",
               "missingArtworkUsesNeutralTileAndSharesBoundedCache",
               "moveHelpIsOutsideDockAndActuallyReorders",
+              "noSearchResultsRemainGermanAndBackRestoresFocus",
               "nonMediaLauncherAppsAreDynamicallyDiscoveredAndSearchable",
+              "normalAnimationLaunchHandsOffOnceAndReturnsToHome",
+              "normalMotionFocusAndMenusRemainStable",
               "oldConfigDefaultsAndManualSceneRoundTrip",
               "originalGridRowsAreReachableAndBackRestoresDock",
+              "reducedMotionDoubleRequestStartsExactlyOneActivity",
               "remoteSettingsKeyOpensOnlyPrivateDevelopmentSettings",
+              "repeatedMenuPressDuringCaptureDoesNotStackDuplicatePanels",
               "savedNightSceneDoesNotReplaceGlassBackdrop",
               "sceneScheduleHonoursBoundariesAndUnknownSettings",
               "scenesDecodeWithinMemoryLimitAndMissingOrInvalidDataFallBack",
@@ -7671,7 +7711,8 @@
               "smallerTvLayoutKeepsClockAndDockOnScreen",
               "textEntryRemainsUsableWithKeyboardSizedWindowReduction",
               "textInputUsesItsOwnPanelAndBackPreservesSearch",
-              "themeMotionGlassTextAndWallpaperAreSavedOnlyInOwnConfig"
+              "themeMotionGlassTextAndWallpaperAreSavedOnlyInOwnConfig",
+              "warmAppHeroSurvivesActivityRecreation"
             ],
             "ambiguous": false
           }
@@ -7764,7 +7805,7 @@
       "role": "B",
       "reason": "Gerätefreie visuelle Original-Referenz mit unterdrücktem Application-Startup und Prozess-Tripwire; separater lokaler Vergleich, nicht Development-kompatibel.",
       "facts": {
-        "sha256": "6ef67611bd359bf8585ed98c1cadac3cf23b56e22e4e4942bcded02061b3854f",
+        "sha256": "e3d4890d07b1c6e8ac9b58572b56940ba808fdd61f520f3f0e925348cf46084e",
         "declarations": [
           "GlassReferenceApplication",
           "GlassReferenceTest"
@@ -7775,6 +7816,7 @@
             "methods": [
               "originalAppMenuReference",
               "originalDarkHomeReference",
+              "originalFocusAndMenuStillWorkWithReducedMotion",
               "originalLightHomeReference"
             ],
             "ambiguous": false

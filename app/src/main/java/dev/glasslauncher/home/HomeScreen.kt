@@ -443,6 +443,7 @@ fun HomeScreen(model: HomeModel, homePresses: Flow<HomeRequest>) {
     }
     val appHeroShown = cfg.background == BackgroundMode.Featured && takeover == null && !expanded && heroApp != null && !titlesDue
     val appHeroPkg = heroApp.takeIf { appHeroShown }
+    val appHeroEntry = layout.installed.firstOrNull { it.packageName == appHeroPkg }
     val appHeroes = HeroCache.app
     // Apps whose hero is full-screen art (no logo plate drawn over it).
     val artApps = remember { androidx.compose.runtime.mutableStateMapOf<String, Boolean>() }
@@ -506,7 +507,7 @@ fun HomeScreen(model: HomeModel, homePresses: Flow<HomeRequest>) {
     LaunchedEffect(shelfKey) { delay(SCENE_WAIT_MS); if (coverSceneFor != shelfKey) coverSceneFor = shelfKey }
     // A Cover Flow whose cover couldn't be fetched shows the wallpaper; it bakes again when the network returns (P65).
     val coverNetwork = if (coverBackdrop) dev.glasslauncher.ui.NetworkEpoch.value else 0
-    LaunchedEffect(sceneUrl, wallpaper, cfg.background, dark, takeoverArt, appHeroPkg, coverBackdrop, coverNetwork) {
+    LaunchedEffect(sceneUrl, wallpaper, cfg.background, dark, takeoverArt, appHeroPkg, appHeroEntry, coverBackdrop, coverNetwork) {
         if (takeoverArt != null) {
             backdrop.glassFades = true
             backdrop.swap(graph.wallpapers.fromImage(dev.glasslauncher.widgets.backdropArt(takeoverArt), light = !dark), animate = backdrop.backdrop != null)
@@ -514,16 +515,17 @@ fun HomeScreen(model: HomeModel, homePresses: Flow<HomeRequest>) {
         }
         if (appHeroPkg != null) {
             // The app's update time is part of the key: an updated app gets a hero drawn from its new art.
-            val key = "$appHeroPkg|${layout.installed.firstOrNull { it.packageName == appHeroPkg }?.updated ?: 0L}|$dark"
+            val key = "$appHeroPkg|${appHeroEntry?.updated ?: 0L}|$dark"
             val inMemory = appHeroes[key] != null
             val baked = appHeroes[key] ?: run {
                 // The app's logo art full screen: Amazon's Fire TV icon, else its own banner (or icon) drawn sharp.
                 val art = (if (RuntimeSafety.isolated) null else dev.glasslauncher.apps.AppArt.url(context, appHeroPkg))
                     ?.let { runCatching { graph.wallpapers.heroFromUrl(it, light = !dark) }.getOrNull() }
                     ?: appHeroBackdrop(graph, layout, appHeroPkg, dark)
-                artApps[appHeroPkg] = art != null
                 art
             }?.also { appHeroes[key] = it }
+            // A warm scene (e.g. Activity recreation) is just as real as a freshly baked one.
+            artApps[appHeroPkg] = baked != null
             // A short fade (APP_HERO_FADE_MS): the tray and pill dissolve with the backdrop on the same clock
             // (state.fade), else their glass changes colour before the background does. Only those two draw
             // twice, only for these 200 ms.
@@ -640,9 +642,12 @@ fun HomeScreen(model: HomeModel, homePresses: Flow<HomeRequest>) {
     var ccParked by remember { mutableStateOf(false) }
     LaunchedEffect(ready) { if (ready && !RuntimeSafety.isolated) { delay(CC_PARK_AFTER_MS); ccParked = true } }
 
+    val openingOverlays = remember { mutableSetOf<Overlay>() }
     fun open(overlay: Overlay) {
         if (RuntimeSafety.isolated) if (!developmentOverlayAllowed(overlay)) return
+        if (overlay in overlays || !openingOverlays.add(overlay)) return
         scope.launch {
+            try {
             // The app switcher draws Home's baked blur instead; capturing the screen was most of its open cost.
             // Control Center draws only the sharp capture: it opens on that, and the blurs land while it grows (P316).
             var added = false
@@ -652,7 +657,8 @@ fun HomeScreen(model: HomeModel, homePresses: Flow<HomeRequest>) {
                 if (!added || overlay in overlays) { backdrop.overlay = it.frosted; backdrop.overlaySoft = it.soft }
                 if (!added) backdrop.overlaySharp = it.sharp
             }
-            if (!added) overlays.add(overlay)
+            if (!added && kotlinx.coroutines.currentCoroutineContext()[kotlinx.coroutines.Job]?.isActive == true) overlays.add(overlay)
+            } finally { openingOverlays.remove(overlay) }
         }
     }
     // Overlays on their way out (exit animation), drawn above the rest until it finishes.
@@ -970,7 +976,11 @@ fun HomeScreen(model: HomeModel, homePresses: Flow<HomeRequest>) {
                 if (expanded) runCatching { cardRequester.requestFocus() } else focusKey(lastFocused ?: firstKey())
                 // The leaving overlay's glass still samples the snapshot until its exit finishes.
                 snapshotFlow { exiting.isEmpty() }.first { it }
-                if (overlays.isEmpty()) backdrop.overlay = null
+                if (overlays.isEmpty()) {
+                    backdrop.overlay = null
+                    backdrop.overlaySoft = null
+                    backdrop.overlaySharp = null
+                }
             }
         }
     }
@@ -1010,8 +1020,10 @@ fun HomeScreen(model: HomeModel, homePresses: Flow<HomeRequest>) {
     }
     LaunchedEffect(backdrop.backdrop) {
         if (overlays.isNotEmpty()) {
-            withFrameNanos { }
-            captureOverlay(view, backdrop.light).let { backdrop.overlay = it.frosted; backdrop.overlaySoft = it.soft }
+            // Do not capture the already visible panel back into its own texture on a theme/hero
+            // change. Fall back to the newly baked wallpaper until the next genuine menu opening.
+            backdrop.overlay = null
+            backdrop.overlaySoft = null
         }
     }
     // The hero leaving with focus inside it would leave nothing focused: back to the tray.

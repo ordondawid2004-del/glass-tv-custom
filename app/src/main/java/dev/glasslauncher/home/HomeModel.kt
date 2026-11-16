@@ -98,8 +98,11 @@ class HomeModel(application: Application) : AndroidViewModel(application) {
     fun spec(app: AppEntry, cfg: LauncherConfig = config.value) =
         TileSpec(app, cfg.customIcons[app.packageName], cfg.iconPack)
 
+    private var launchJob: kotlinx.coroutines.Job? = null
+
     /** Opens an app; with a source view and tile bounds the system zooms it out of the tile (MOTION-03). */
     fun launch(app: AppEntry, from: android.view.View? = null, bounds: androidx.compose.ui.geometry.Rect? = null) {
+        if (launchJob?.isActive == true) return
         // A fade, not makeScaleUpAnimation (P302): the scale-up is the "genie" that stuttered and then snapped, and it
         // also fights the zoom Glass draws itself. Both the resume path and the plain launch use the same short fade.
         val options = android.app.ActivityOptions.makeCustomAnimation(
@@ -108,13 +111,14 @@ class HomeModel(application: Application) : AndroidViewModel(application) {
         noteLaunched(app.packageName)
         // The real task, with its state, when this build can see one (I08): looked up off the main thread (a binder
         // call), with the same zoom options. Anything else (no task, no privilege) launches normally.
-        viewModelScope.launch {
-            val resumed = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
-                dev.glasslauncher.system.RecentApps.resume(getApplication(), app.packageName, options)
+        launchJob = viewModelScope.launch {
+            val (resumed, intent) = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                val resumed = dev.glasslauncher.system.RecentApps.resume(getApplication(), app.packageName, options)
+                resumed to if (resumed) null else graph.apps.launchIntent(app)
             }
             if (!resumed) {
                 // A launch that fails says so (P162), whether the app is gone, turned off or refuses to start.
-                val ok = graph.apps.launchIntent(app)?.let { intent ->
+                val ok = intent?.let { intent ->
                     try { getApplication<Application>().startActivity(intent, options); true } catch (_: ActivityNotFoundException) { false } catch (_: SecurityException) { false }
                 } ?: false
                 if (!ok) dev.glasslauncher.system.LaunchNotice.couldNotOpen(getApplication(), app.label)

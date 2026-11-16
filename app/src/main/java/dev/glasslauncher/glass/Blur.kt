@@ -18,13 +18,31 @@ object Blur {
     private var intrinsic: android.renderscript.ScriptIntrinsicBlur? = null
 
     /** Call once from Application.onCreate; without it (or if it fails) the CPU fallback is used. */
+    @Synchronized
     fun init(context: android.content.Context) {
+        if (initialized) return
+        initialized = true
         runCatching {
             val r = android.renderscript.RenderScript.create(context.applicationContext)
-            intrinsic = android.renderscript.ScriptIntrinsicBlur.create(r, android.renderscript.Element.U8_4(r))
             rs = r
+            intrinsic = android.renderscript.ScriptIntrinsicBlur.create(r, android.renderscript.Element.U8_4(r))
+            // Some software implementations report success but only copy pixels. Test once, off Main
+            // with WallpaperLoader's first bake; keep the existing CPU blur if the backend is a no-op.
+            val probe = Bitmap.createBitmap(25, 25, Bitmap.Config.ARGB_8888)
+            try {
+                probe.eraseColor(android.graphics.Color.BLACK)
+                probe.setPixel(12, 12, android.graphics.Color.WHITE)
+                check(gpuBlur(probe, 3) && android.graphics.Color.red(probe.getPixel(12, 12)) in 1..254 &&
+                    android.graphics.Color.red(probe.getPixel(13, 12)) > 0)
+            } finally { probe.recycle() }
+        }.onFailure {
+            runCatching { intrinsic?.destroy() }
+            runCatching { rs?.destroy() }
+            intrinsic = null; rs = null
         }
     }
+
+    private var initialized = false
 
     fun backdrop(source: Bitmap, width: Int, height: Int, radius: Int, saturation: Float = 1.35f): Bitmap {
         val small = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
@@ -80,12 +98,13 @@ object Blur {
         return runCatching {
             val alloc = android.renderscript.Allocation.createFromBitmap(r, bitmap)
             val out = android.renderscript.Allocation.createTyped(r, alloc.type)
-            blur.setRadius(rsRadius)
-            blur.setInput(alloc)
-            blur.forEach(out)
-            out.copyTo(bitmap)
-            alloc.destroy(); out.destroy()
-            true
+            try {
+                blur.setRadius(rsRadius)
+                blur.setInput(alloc)
+                blur.forEach(out)
+                out.copyTo(bitmap)
+                true
+            } finally { alloc.destroy(); out.destroy() }
         }.getOrDefault(false)
     }
 
